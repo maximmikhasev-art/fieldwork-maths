@@ -33,7 +33,7 @@ Ask each pupil to choose a project and look at the next milestone. Five correctl
 
 **A place-value conversation.** A pupil sees 6.21 and enters 1 for the value in the hundredths column. Acknowledge the digit they identified. Ask them to point to its column and say “one hundredth”, then enter 0.01 or 1/100. The answer earns one project credit, and the skill record identifies the support used. On a fresh example, ask “What does the 3 contribute to 8.23?” An unprompted 0.03 with an explanation gives the teacher new evidence.
 
-**Using the drawings.** On the opening screen, switch between **Design study** and **Blueprint preview**. Ask the pupil to find the side intake on the red supercar and on its drawing. At the wind-tunnel milestone, trace how the air moves around the body. Let them inspect the still image and choose whether to play the animation.
+**Using the illustrations.** Under **Explore a project**, choose a machine and switch between **Design study** and **Blueprint**. Ask the pupil to find a part they recognise, such as a wheel on the supercar, and locate it again on the engineering view. Choose **Inspect blueprint** to enlarge the drawing. At the wind-tunnel milestone, predict what happens to drag when the air speed doubles, then compare the two readings. The pupil can work from still images and decide whether to play the test animation.
 
 **What to observe.** Ask which stage the pupil is working towards and whether the pictures help them return to the task. Check independent reasoning with a fresh example on another day. Pupils’ answers to these two questions can differ. Choose session length and sensory settings with each pupil, including pupils who prefer a short, quiet session.
 

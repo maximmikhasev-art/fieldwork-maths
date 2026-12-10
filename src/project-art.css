@@ -4,13 +4,108 @@
   max-width:100%;
   height:auto;
   overflow:hidden;
-  background:#102534;
   isolation:isolate;
+  background:#fff;
+  --draft-blue:#193a80;
+  --draft-red:#a32e26;
+  --draft-ink:#172634;
 }
-.project-art path,.project-art circle,.project-art rect {
-  stroke-linecap:round;
-  stroke-linejoin:round;
+.project-art text {
+  font-family:"DM Sans",Arial,Helvetica,sans-serif;
+  fill:var(--draft-ink);
 }
-@media(forced-colors:active) {
+.project-art .ma-title {
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:35px;
+  font-style:italic;
+  font-weight:700;
+  letter-spacing:-1.4px;
+  fill:var(--draft-red);
+}
+.project-art .ma-section {
+  font-size:15px;
+  font-weight:700;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  fill:var(--draft-blue);
+}
+.project-art .ma-sub {font-size:19px;font-weight:700;fill:var(--draft-blue)}
+.project-art .ma-copy {font-size:17px}
+.project-art .ma-note,.project-art .ma-part-name {font-size:16px}
+.project-art .ma-part-name {font-weight:700;fill:var(--draft-blue)}
+.project-art .ma-fine {font-size:13px;fill:#495c70}
+.project-art .ma-tick {font-size:11px;font-weight:700;fill:var(--draft-ink)}
+.project-art .ma-outline,.project-art .ma-rule,
+.project-art .ma-hair,.project-art .ma-ink,.project-art .ma-guide,
+.project-art .ma-grid,.project-art .ma-measure,.project-art .ma-route-base,
+.project-art .ma-route,.project-art .ma-bore,.project-art .ma-dashed {
+  fill:none;
+}
+.project-art .ma-rule,.project-art .ma-outline {stroke:var(--draft-blue);stroke-width:1.6}
+.project-art .ma-hair {stroke:#869cba;stroke-width:.9}
+.project-art .ma-ink {stroke:var(--draft-blue);stroke-width:2;stroke-linejoin:round}
+.project-art .ma-guide {stroke:#647d91;stroke-width:1.35}
+.project-art .ma-grid {stroke:#c0d1d6;stroke-width:.75}
+.project-art .ma-dashed {stroke:#6f8394;stroke-width:1.3;stroke-dasharray:4 3}
+.project-art .ma-measure,.project-art .ma-route,.project-art .ma-bore {stroke:var(--draft-red);stroke-width:2.35;stroke-linejoin:round;stroke-linecap:round}
+.project-art .ma-bore {stroke-width:4}
+.project-art .ma-route-base {stroke:#b1bdca;stroke-width:1.4}
+.project-art .ma-point {fill:var(--draft-blue)}
+.project-art .ma-open {fill:white;stroke:var(--draft-blue);stroke-width:1.8}
+.project-art .ma-end {fill:var(--draft-red);stroke:white;stroke-width:1.2}
+.project-art .ma-layer-a {fill:#eadfbf}
+.project-art .ma-layer-b {fill:#d5d7d6}
+.project-art .ma-layer-c {fill:#dbb5a4}
+.project-art .ma-part {fill:#dce6ec;stroke:var(--draft-blue);stroke-width:1.5}
+.project-art .ma-core {fill:#c69873;stroke:#69564a;stroke-width:1.1}
+.project-art .ma-grid-panel {fill:#b7cee1;stroke:var(--draft-blue);stroke-width:1.5}
+.project-art .ma-map,.project-art .ma-globe {fill:#f1f6f5;stroke:#768f93;stroke-width:1.2}
+.project-art .ma-scan {fill:#8dcbc3;stroke:#26756e;stroke-width:.8}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-motion=on] .is-playing .project-art .ma-write {
+    stroke-dasharray:100;
+    animation:ma-inscribe 3.3s cubic-bezier(.22,.64,.36,1) 1 both;
+  }
+  html[data-motion=on] .is-playing .project-art .ma-wheel {animation:ma-spin 3.6s ease-out 1 both}
+  html[data-motion=on] .is-playing .project-art .ma-counterwheel {animation:ma-counterspin 3.6s ease-out 1 both}
+  html[data-motion=on] .is-playing .project-art .ma-hinge {animation:ma-deploy 2.9s ease-in-out 1 both}
+  html[data-motion=on] .is-playing .project-art .ma-needle {animation:ma-pressurise 3s ease-in-out 1 both}
+  html[data-motion=on] .is-playing .project-art .ma-roll-travel {animation:ma-translate 3.6s ease-out 1 both}
+  html[data-motion=on] .is-playing .project-art .ma-sequence {animation:ma-sample .75s ease-out 1 both}
+  html[data-motion=on] .is-playing .project-art .ma-step-1 {animation-delay:.7s}
+  html[data-motion=on] .is-playing .project-art .ma-step-2 {animation-delay:1.4s}
+  html[data-motion=on] .is-playing .project-art .ma-step-3 {animation-delay:2.1s}
+}
+@keyframes ma-inscribe {from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes ma-spin {from{transform:rotate(-216deg)}to{transform:rotate(0)}}
+@keyframes ma-counterspin {from{transform:rotate(331deg)}to{transform:rotate(0)}}
+@keyframes ma-deploy {from{transform:scaleX(.12)}to{transform:scaleX(1)}}
+@keyframes ma-pressurise {from{transform:rotate(-52deg)}to{transform:rotate(0)}}
+@keyframes ma-translate {from{transform:translateX(-78px)}to{transform:translateX(0)}}
+@keyframes ma-sample {from{opacity:.05}to{opacity:1}}
+@media (forced-colors:active) {
   .project-art {forced-color-adjust:none}
 }
+.project-art .ma-paper {fill:white}
+.project-art .ma-small {font-size:14.5px}
+.project-art .ma-dimension {font-size:12px;font-weight:700;fill:var(--draft-red)}
+.project-art .ma-witness {fill:none;stroke:#657b94;stroke-width:.8;stroke-dasharray:2 2}
+/* The photos and the finished instrument stay fully visible at rest. */
+.project-art .ma-scene-cue {opacity:0;pointer-events:none}
+.project-art .ma-tracer {fill:none;stroke:#167e91;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:5 20}
+.project-art .ma-tracer.ma-lane-1 {stroke:#187492;stroke-dasharray:4 24}
+.project-art .ma-tracer.ma-lane-2 {stroke:#176b81;stroke-dasharray:5 25}
+.project-art .ma-field-ray {fill:none;stroke:#64a6b1;stroke-width:1.8;stroke-dasharray:5 6}
+.project-art .ma-field-print {fill:#ffe48c;fill-opacity:.36;stroke:#4c777c;stroke-width:2}
+.project-art .ma-field-grid {fill:none;stroke:#44717e;stroke-width:1.3}
+.project-art .ma-site-cross {fill:none;stroke:#ffdd8a;stroke-width:2.7;stroke-linejoin:round}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-motion=on] .is-playing .project-art .ma-scene-cue {animation:ma-locate 4.4s ease-in-out 1 both}
+  html[data-motion=on] .is-playing .project-art .ma-tracer {animation:ma-air 4.4s linear 1 both}
+  html[data-motion=on] .is-playing .project-art .ma-lane-1 {animation-name:ma-air-offset}
+  html[data-motion=on] .is-playing .project-art .ma-sample-lock {animation:ma-fix-sample 4.4s ease-in-out 1 both}
+}
+@keyframes ma-locate {0%,100%{opacity:0}18%,82%{opacity:1}}
+@keyframes ma-air {from{stroke-dashoffset:7}to{stroke-dashoffset:-67}}
+@keyframes ma-air-offset {from{stroke-dashoffset:2}to{stroke-dashoffset:-73}}
+@keyframes ma-fix-sample {0%{opacity:0;transform:scale(1.45)}26%,76%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}

@@ -32,7 +32,7 @@
     <template v-if="!workshopProject">
       <header class="workshop-heading"><div class="overline"><i-glyph name="tools"/> ENGINEERING WORKSHOP</div><h1>Choose your project<span>.</span></h1><p>Join a team and answer maths tasks to build its prototype. Every five successful answers unlock a new stage. Your progress carries across sessions.</p></header>
       <div class="projects-grid"><a v-for="p in projects" :key="p.id" :href="workshopPath(p)" class="project-card">
-        <div class="project-thumbnail"><project-drawing :project-id="p.id" :stage="milestonesEarned(credits(p.id))"/></div>
+        <div class="project-thumbnail"><project-drawing thumbnail :project-id="p.id" :stage="milestonesEarned(credits(p.id))"/></div>
         <div class="project-card-text"><div class="overline">{{ p.team }}</div><h2>{{ p.name }}</h2><p>{{ p.description }}</p><div class="project-card-foot"><span>{{ milestonesEarned(credits(p.id)) }} of 4 milestones</span><b>Open project</b></div></div>
       </a></div>
     </template>

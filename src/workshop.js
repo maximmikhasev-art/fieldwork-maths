@@ -1,6 +1,7 @@
 // The four milestones are permanent. Rendering a design or replay must never
 // mutate the task ledger; scoring belongs to the engine.
 import { getProjectArt } from './project-art.js';
+import { projects } from './projects.js';
 
 export function milestonesEarned(credits) {
   return Math.min(4, Math.floor(Math.max(0, credits) / 5));
@@ -11,24 +12,16 @@ export function nextMilestone(project, credits) {
   return { ...project.stages[earned], number: earned + 1, remaining: (earned + 1) * 5 - credits };
 }
 export const projectDrawing = {
-  props: { projectId: String, stage: {type:Number, default:0} },
-  computed: { drawing(){ return getProjectArt(this.projectId, this.stage); } },
-  template:'<div class="project-drawing" v-html="drawing"></div>'
-};
-export const supercarStudy = {
-  components: {projectDrawing},
-  props: { drawingStage: {type:Number, default:0} },
-  data() { return {view:'study', photo:FIELD_ASSETS['supercar-study']}; },
-  template: `<div class="supercar-study">
-    <div class="study-frame">
-      <img v-if="view==='study'" :src="photo" width="1152" height="768" alt="Red, low-slung supercar seen from the front quarter in a wind tunnel. The side intake sits behind the door."/>
-      <project-drawing v-else project-id="car" :stage="drawingStage"/>
-    </div>
-    <div class="study-switch" role="group" aria-label="Supercar views">
-      <button type="button" :aria-pressed="view==='study'" @click="view='study'">Design study</button>
-      <button type="button" :aria-pressed="view==='drawing'" @click="view='drawing'">{{ drawingStage===1 ? 'Blueprint preview' : 'Concept sketch' }}</button>
-    </div>
-  </div>`
+  props: {projectId:String, stage:{type:Number,default:0}, thumbnail:Boolean},
+  computed: {
+    drawing(){ return this.thumbnail ? '' : getProjectArt(this.projectId,this.stage); },
+    thumbnailUrl(){
+      const view = ['hero','hero','test','prototype','trial'][this.stage] || 'hero';
+      return FIELD_ASSETS['manual-'+this.projectId+'-'+view];
+    }
+  },
+  template:`<div class="project-drawing" v-if="!thumbnail" v-html="drawing"></div>
+    <img v-else class="project-thumb-illustration" loading="lazy" decoding="async" :src="thumbnailUrl" alt=""/>`
 };
 export const buildMeter = {
   props:{project:Object,credits:Number},
@@ -42,7 +35,7 @@ export const buildMeter = {
     <div class="build-meter-pips" aria-hidden="true"><span v-for="i in 5" :class="{filled:i<=progress}"></span></div>
   </div>`
 };
-// Blueprints use the same vector geometry in the thumbnail and in the reader.
+// The reader enlarges the same annotated plate the pupil sees in the workshop.
 const blueprintReader = {
   components: {projectDrawing},
   props: {project: Object},
@@ -74,8 +67,30 @@ const blueprintReader = {
       </div>
     </dialog>`
 };
+export const projectStudy = {
+  components:{projectDrawing,blueprintReader},
+  data(){ return {projects, selectedId:'car', view:1}; },
+  computed:{
+    project(){ return this.projects.find(project => project.id === this.selectedId); }
+  },
+  template:`<aside class="pupil-entry-art" aria-label="Preview the engineering projects">
+      <div class="study-heading"><label for="study-project">Explore a project</label>
+        <select id="study-project" v-model="selectedId">
+          <option v-for="p in projects" :key="p.id" :value="p.id">{{ p.name }}</option>
+        </select>
+      </div>
+      <div class="study-frame"><project-drawing :project-id="selectedId" :stage="view"/></div>
+      <div class="study-controls">
+        <div class="study-switch" role="group" aria-label="Project illustration">
+          <button type="button" :aria-pressed="view===1" @click="view=1">Blueprint</button>
+          <button type="button" :aria-pressed="view===0" @click="view=0">Design study</button>
+        </div>
+        <blueprint-reader v-if="view===1" :project="project"/>
+      </div>
+    </aside>`
+};
 export const stageFilm = {
-  components: {supercarStudy, blueprintReader},
+  components: {projectDrawing, blueprintReader},
   props:{project:Object,stage:Number,motion:Boolean,autoPlay:Boolean},
   emits:['enable-motion'],
   data(){return {playing:false,revision:0,reduced:false,timer:0,media:null};},
@@ -89,7 +104,7 @@ export const stageFilm = {
   beforeUnmount(){this.stop();this.media?.removeEventListener?.('change',this.preference);},
   watch:{motion(value){if(!value)this.stop();},stage(){this.stop();},'project.id'(){this.stop();}},
   template:`<div class="stage-film">
-    <div :class="['film-screen',{'is-playing':playing}]" :key="revision"><supercar-study v-if="project.id==='car' && stage===0"/><project-drawing v-else :project-id="project.id" :stage="stage"/></div>
+    <div :class="['film-screen',{'is-playing':playing}]" :key="revision"><project-drawing :project-id="project.id" :stage="stage"/></div>
     <div class="film-caption"><span>{{ stage === 0 ? 'Concept design' : project.stages[stage-1].name }}</span>
     <blueprint-reader v-if="stage===1" :project="project"/>
     <button v-if="stage && !reduced && !playing" type="button" class="film-play" @click="requestPlay"><i-glyph name="play"/>{{ motion ? 'Play animation' : 'Enable motion & play' }}</button>

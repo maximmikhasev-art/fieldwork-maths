@@ -1,9 +1,9 @@
 // The picker only receives names remembered in this browser. Keep pass text in
 // this component until submission and never include it in a URL or a label.
-import { milestonesEarned, nextMilestone, supercarStudy } from './workshop.js';
+import { milestonesEarned, nextMilestone, projectStudy } from './workshop.js';
 
 export const pupilPicker = {
-  components: {supercarStudy},
+  components: {projectStudy},
   props: {
     pupils: { type: Array, default: () => [] },
     initialPass: String,
@@ -112,11 +112,7 @@ export const pupilPicker = {
       <p v-if="error" class="pupil-error" role="alert">{{ error }}</p>
       <p class="pupil-busy" role="status">{{ busy ? 'Opening your profile…' : '' }}</p>
     </section>
-    <aside class="pupil-entry-art" aria-label="Example engineering project">
-      <div class="pupil-entry-caption"><span class="line-swatch"></span> Supercar engineering</div>
-      <supercar-study :drawing-stage="1"/>
-      <p><i-glyph name="flag"/> Five solved tasks unlock the supercar blueprint.</p>
-    </aside>
+    <project-study/>
   </div>`
 };
 
@@ -183,7 +179,7 @@ export const pupilDashboard = {
       <div class="pupil-build-grid">
         <article class="pupil-build-card" v-for="item in collection" :key="item.project.id">
           <a class="pupil-build-link" :href="'#/workshop/' + item.project.id">
-            <div class="pupil-build-art" aria-hidden="true"><project-drawing :project-id="item.project.id" :stage="item.earned"/></div>
+            <div class="pupil-build-art" aria-hidden="true"><project-drawing :project-id="item.project.id" :stage="item.earned" thumbnail/></div>
             <div><h3>{{ item.project.name }}</h3><span>{{ item.earned }} of 4 milestones</span></div>
           </a>
           <ul v-if="item.earned" class="pupil-earned">

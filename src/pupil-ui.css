@@ -1,8 +1,8 @@
 .pupil-entry {
-  display:grid; grid-template-columns:minmax(0,1.1fr) minmax(210px,.9fr);
+  display:grid; grid-template-columns:minmax(310px,.87fr) minmax(0,1.13fr);
   overflow:hidden; border:1px solid var(--line); border-radius:14px; background:var(--white);
 }
-.pupil-entry-form {padding:clamp(22px,4.4vw,64px); min-width:0}
+.pupil-entry-form {padding:clamp(22px,3vw,48px); min-width:0}
 .pupil-entry h1, .pupil-dash-heading h1, .pupil-entry h2, .pupil-feature h2,
 .pupil-shelf h2, .pupil-build-link h3 {
   font-family:var(--serif); font-weight:400; letter-spacing:-.045em;
@@ -42,12 +42,22 @@
 .pupil-busy {color:var(--muted); font-size:.93rem}
 .pupil-busy:not(:empty) {margin-top:12px}
 .pupil-entry button:disabled {opacity:.6; cursor:wait}
-.pupil-entry-art {display:flex; flex-direction:column; justify-content:center; background:#112d32; color:#f2f4e8; padding:clamp(15px,2.2vw,35px); min-width:0}
-.pupil-entry-caption,.pupil-entry-art>p {display:flex; align-items:center; gap:8px}
-.pupil-entry-caption {font-weight:bold; font-size:.81rem; text-transform:uppercase; letter-spacing:.09em; color:#e9dbc0}
-.pupil-entry-caption .line-swatch {background:#efc77a}
-.pupil-entry-art .project-drawing {margin:clamp(10px,2.2vw,28px) 0}
-.pupil-entry-art>p {border-top:1px solid #617c76; padding-top:14px; font-size:.93rem; line-height:1.4}
+/* Keep the illustration next to the profile form, with controls outside the drawing. */
+.pupil-entry-art {display:flex; flex-direction:column; justify-content:center; min-width:0;
+  background:#f6f8fa; color:#18324f; padding:clamp(12px,1.8vw,28px); border-left:1px solid #cad6df}
+.study-heading,.study-controls {display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:space-between}
+.study-heading {margin-bottom:10px}
+.study-heading label {font-size:.85rem; font-weight:700}
+.study-heading select {max-width:100%; min-height:44px; padding:5px 28px 5px 9px; border:1px solid #8b9dae; background:#fff; color:#18324f}
+.study-frame {width:100%; background:white; border:1px solid #bbcbd8}
+.study-controls {margin-top:8px}
+.study-controls .film-play {border-color:#708ba2; color:#1a3957; background:#fff}
+.study-controls .film-play:hover {background:#dce7ef}
+.study-switch {display:flex}
+.study-switch button {background:transparent; border:0; border-bottom:2px solid transparent; border-radius:0;
+  color:#455b70; min-height:44px; padding:5px 9px; font:700 .85rem/1.2 var(--sans)}
+.study-switch button[aria-pressed=true] {color:#164980; border-color:#164980}
+@media(forced-colors:active){.study-switch button[aria-pressed=true]{border-bottom:3px solid Highlight}}
 .pupil-dash-heading {display:flex; justify-content:space-between; align-items:center; gap:10px 24px; margin:4px 0 20px}
 .pupil-dash-heading>div {min-width:0}
 .pupil-dash-heading h1 {margin-bottom:3px}
@@ -63,7 +73,7 @@
 .pupil-next {display:flex; align-items:flex-start; gap:7px; color:#f7d699; margin-top:12px; line-height:1.4; font-size:.92rem}
 .pupil-feature-actions {margin-top:17px}
 .pupil-feature-actions .hero-link {display:inline-flex; align-items:center; padding:6px 2px}
-.pupil-feature-plate {display:grid; align-items:center; background:#112d32; min-width:0}
+.pupil-feature-plate {display:grid; align-items:center; background:#fff; min-width:0}
 .pupil-shelf {margin-top:clamp(24px,3.5vw,45px)}
 .pupil-shelf-heading {display:flex; align-items:baseline; justify-content:space-between; gap:5px 15px; flex-wrap:wrap}
 .pupil-shelf h2 {font-size:clamp(1.8rem,3vw,2.6rem)}
@@ -92,7 +102,7 @@
   .pupil-build-grid,.pupil-pin-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:750px) {
-  .pupil-entry {grid-template-columns:minmax(0,1.3fr) minmax(160px,.7fr)}
+  .pupil-entry {grid-template-columns:minmax(260px,.85fr) minmax(0,1.15fr)}
   .pupil-entry-form {padding:23px}
   .pupil-dash-heading {flex-wrap:wrap}
   .pupil-account {max-width:100%; text-align:left}
@@ -100,10 +110,8 @@
 }
 @media(max-width:600px) {
   .pupil-entry,.pupil-feature {grid-template-columns:1fr}
-  .pupil-entry-art {display:block; padding:15px}
-  .pupil-entry-art .project-drawing {max-width:320px; margin:0 auto}
-  .pupil-entry-art>p {padding-top:8px}
-  .pupil-feature-plate {display:none}
+  .pupil-entry-art {padding:14px; border-left:0; border-top:1px solid #cad6df}
+  .pupil-feature-plate {order:-1}
   .pupil-build-art {width:34%}
 }
 @media(max-width:500px) {
@@ -122,8 +130,3 @@
   .pupil-build-art {width:100%;max-width:none;border-radius:0}
   .pupil-build-link>div:last-child {padding:12px 15px 15px}
 }
-.pupil-entry-art {background:#122731;padding:0;justify-content:center}
-.pupil-entry-art .pupil-entry-caption {padding:18px clamp(14px,2.2vw,28px);color:#f7e6c8}
-.pupil-entry-art>p {padding:15px clamp(14px,2.2vw,28px);border-top:1px solid #526771;margin:0}
-.pupil-entry-art .supercar-study .project-drawing {max-width:none;margin:0}
-.pupil-entry-art .study-frame {aspect-ratio:3/2}
