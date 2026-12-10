@@ -22,6 +22,9 @@ The build reads local files and writes the distributable `index.html` at the pro
 | `src/main.js` and `src/interface.html` | Vue application, navigation, feedback, controls and learner-facing labels |
 | `src/style.css` and `src/models.css` | Layout, typography, themes, focus states and model styling |
 | `src/units-a.js` and `src/units-b.js` | Original skill explanations, worked examples, seeded questions, diagnostics and unit challenges |
+| `src/projects.js` | Project names, ordered stage descriptions and seeded engineering-context practice questions |
+| `src/project-art.js` and `src/project-art.css` | Stage-specific SVG illustrations and their motion styling |
+| `src/place-support.js` and `src/place-support.css` | Place-value representation and its styles |
 | `src/models.js` | Interactive mathematical models, accessible descriptions and control bounds |
 | `src/engine.js` | Answer validation, adaptive practice, progress records, session checkpoints and save handling |
 | `public/` | Reusable source artwork, fonts, vendored code and accompanying notices |
@@ -91,6 +94,16 @@ Use `kind: 'pair'` with an answer such as `'(2, -3)'` for an ordered pair. For a
 A challenge generator returns `{ title, context, steps }` with one question object per step. Put all required scenario information in the context or current question. Use literals, state directions relative to the origin, and distinguish perimeter units from area units. Edit the interface template for shared control labels and the relevant skill or model for mathematical vocabulary.
 
 The application reads initial sensory and pacing preferences from `defaultSettings` in the engine. Where the UI offers enumerated choices, update the controls and save/import validation together. An existing learner retains their saved preferences. For a proposed change to marking or mastery thresholds, review `validateAnswer`, `unitProgress` and the session updates, then test the learner-facing progress display with an existing export.
+
+## Maintain the engineering projects
+
+Each of the six unit preferences points to a project. The identifiers are `car`, `space`, `drill`, `plane`, `undersea` and `rail`. Keep these stable across releases. A project has four stages in a fixed order. Edit the stage title, brief and result together with the matching illustration and static description. The field challenge uses its existing contextual narrative. Guided practice uses project-specific questions where its skill has a matching generator and the unit’s standard generator elsewhere.
+
+Progress belongs to the selected project, so work from two units can contribute to one project. The assignment is fixed for a session when it starts. Changing the unit preference applies to future sessions. A correct submitted response adds one task to the project, including a correct retry after a hint or a mistake. Viewing a solution records supported completion and allows the learner to proceed. It adds zero project tasks. Rechecking, revisiting a completed item or replaying a stage adds zero. The milestones are the fifth, tenth, fifteenth and twentieth credited tasks. At the second milestone, the test bench lets the pupil change an input and inspect its illustrated or modelled result. The result is available immediately with motion off. Learners can choose to play a finite sequence where motion is enabled. Further correct responses keep increasing the task count.
+
+**Older backups.** Existing independent practice successes give the corresponding default project one task each. Each previously completed independent three-step challenge supplies three tasks. Older supported records combine correct retries with revealed solutions, so migration credits the independent evidence that can be identified. An existing saved session retains its earlier question bank, seed and draft. A correct submission after resumption earns a task under the updated rules. Records for projects, skills and preferences travel in the same progress export.
+
+**Release checks.** Test a fourth-to-fifth task transition, including a correct response after a hint. Pause immediately after the milestone, reload and check it is still available. Open a solution without submitting an answer and verify the project total stays the same. Switch a project, resume an earlier session, move to another unit assigned to the same project, then export and restore. Confirm that all six projects show the intended four stages. At ten tasks, change the test-bench input and check its readout with movement off and with reduced motion enabled on the device.
 
 ## Progress and recovery
 

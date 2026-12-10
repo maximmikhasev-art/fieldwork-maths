@@ -1,6 +1,6 @@
 # Fieldwork Maths
 
-Fieldwork Maths is an offline-capable Year 7 mathematics field guide. Its six units cover 39 skills, six interactive models and six applied challenges. Students can explore in any order, practise one skill or use adaptive mixed practice, and save a session for later.
+Fieldwork Maths is an offline-capable Year 7 mathematics field guide. Its six units cover 39 skills, six interactive models and six applied challenges. Learners can join one of six engineering projects. Every five correctly answered tasks unlock a stage, up to four per project. The second milestone opens a working test bench. Students can explore in any order, practise one skill or use adaptive mixed practice, and save a session for later.
 
 ## Open the app
 

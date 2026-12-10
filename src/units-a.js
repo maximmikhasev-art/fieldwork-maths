@@ -18,11 +18,19 @@ function placeDigits(seed) {
   const hundredths = digit(seed, 2) === 0;
   const numeral = hundredths ? `${whole}.${other}${target}` : `${whole}.${target}${other}`;
   const name = hundredths ? 'hundredths' : 'tenths';
-  const value = target / (hundredths ? 100 : 10);
-  return question(`In ${numeral}, what is the value of the digit in the ${name} column?`, value,
-    'Starting just after the decimal point, the columns are tenths, hundredths, then thousandths.',
-    `The ${name} digit is ${target}. Its value is ${target} ${target === 1 ? name.slice(0, -1) : name}, or ${fmt(value)}.`,
-    { [target]: 'That is the digit. Use its position to give its value as a number.' });
+  const divisor = hundredths ? 100 : 10;
+  const value = target / divisor;
+  const placeWords = target === 1 ? 'one ' + name.slice(0, -1) : target + ' ' + name;
+  const equation = `${target} ÷ ${divisor} = ${fmt(value)}`;
+  const q = question(
+    `In ${numeral}, the digit ${target} is in the ${name} column. What amount does that digit represent? Give its value as a decimal or fraction.`,
+    value,
+    `Divide the digit in the ${name} column by ${divisor} to find its value.`,
+    `${target} in the ${name} column means ${placeWords}. Its value is ${fmt(value)}, or ${target}/${divisor}.`,
+    { [target]: `You found the digit ${target}. In this column it represents ${placeWords}. ${equation}. Enter ${fmt(value)} or ${target}/${divisor}, then select Check answer.` }
+  );
+  q.placeValue = { numeral, column: name };
+  return q;
 }
 function scaleTen(seed) {
   const exponent = digit(Math.floor(seed / 2), 3, 1);

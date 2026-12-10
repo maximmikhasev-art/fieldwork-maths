@@ -1,0 +1,44 @@
+.engineering-bench {
+  min-width: 0;
+  padding: 1rem;
+  color: #182d28;
+  background: #f5f6ef;
+  border: 1px solid #aab7a6;
+  border-radius: 8px;
+}
+.engineering-bench h3 { margin: 0; font-size: 1.2rem; }
+.engineering-bench p { margin: 0; }
+.engineering-bench .bench-brief { margin: .35rem 0 .85rem; line-height: 1.45; }
+.bench-instruments { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap: .85rem; align-items: center; }
+.bench-input, .bench-dial, .bench-ends, .bench-memory { display: flex; align-items: center; gap: .5rem; }
+.bench-input, .bench-ends { justify-content: space-between; }
+.bench-input span, .bench-result strong, .bench-ends { font-variant-numeric: tabular-nums; }
+.bench-input span { font-weight: 700; }
+.bench-dial { margin-top: .35rem; }
+.bench-dial input { display: block; width: 100%; min-width: 0; height: 30px; margin: 0; padding: 0; accent-color: #2e6453; }
+.bench-dial button {
+  flex: 0 0 34px; height: 34px; border: 1px solid #84988d; color: #18362d;
+  border-radius: 5px; background: #fff; font-size: 1.15rem; line-height: 1;
+}
+.bench-dial button[aria-disabled=true] { color: #68736c; background: #e9ece6; }
+.bench-ends { margin: -.12rem 40px .45rem; color: #47584b; font-size: .79rem; }
+.bench-result { display: grid; grid-template-columns: 1fr auto; column-gap: .5rem; align-items: baseline; }
+.bench-result span, .bench-result small { color: #344d40; }
+.bench-result strong { color: #244e3d; font-size: 1.5rem; }
+.bench-result small { grid-column: 1/-1; font-size: .88rem; }
+.bench-graph { min-width: 0; padding: .5rem .65rem; border-radius: 6px; background: #112c2a; color: #f2f3da; }
+.bench-graph svg { display: block; width: 100%; max-height: 114px; }
+.bench-graph span,.bench-graph small { display: block; font-size: .78rem; }
+.bench-graph small { text-align: right; }
+.bench-grid,.bench-axis,.bench-guide,.bench-trace { fill: none; }
+.bench-grid { stroke: #45615c; stroke-width: .7; }
+.bench-axis { stroke: #d5dfcf; stroke-width: 1.5; }
+.bench-guide { stroke: #abc7bd; stroke-dasharray: 3 3; }
+.bench-trace { stroke: #86d7bf; stroke-width: 2.5; stroke-linejoin: round; }
+.bench-cursor { fill: #f8d88b; stroke: #112c2a; stroke-width: 1; }
+.bench-reference { stroke: #fff; stroke-width: 1.5; stroke-dasharray: 2 2; fill: none; }
+.bench-tick { fill: #d1e1d6; font: 10px Arial,sans-serif; }
+.bench-memory { flex-wrap: wrap; padding-top: .8rem; margin-top: .8rem; border-top: 1px solid #bbc5b5; }
+.bench-memory p { flex: 1 1 12rem; font-size: .88rem; color: #334b3d; }
+[data-contrast=high] .engineering-bench { border: 2px solid #152a20; background: #fff; }
+[data-contrast=high] .bench-dial button { border-color: #1c2d23; }

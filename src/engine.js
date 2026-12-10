@@ -1,3 +1,7 @@
+import { missionQuestion, projects } from './projects.js';
+import { unitsA } from './units-a.js';
+import { unitsB } from './units-b.js';
+
 // All marking and learner records stay on the device. Question text is regenerated
 // from its unit, skill and seed, so saved answers never have to contain HTML.
 const MAIN_KEY = 'fieldwork-maths.progress.v1';
@@ -7,6 +11,11 @@ const MAX_ANSWER = 200;
 const MAX_SEED = 1000000;
 const MAX_COUNT = 10000000;
 const unitIds = [1, 2, 3, 4, 5, 6];
+const curriculum = new Map([...unitsA, ...unitsB].map(unit => [unit.id, unit]));
+const defaultProjects = new Map(projects.map(project => [project.unitId, project.id]));
+const projectIds = new Set(projects.map(project => project.id));
+export const TASKS_PER_STAGE = 5;
+export const PROJECT_STAGES = 4;
 
 function cleanNotation(value) {
   return String(value ?? '').trim().replace(/[−–﹣]/g, '-').replace(/[×·⋅]/g, '*')
@@ -182,7 +191,7 @@ export function validateAnswer(question, input) {
 
 export const defaultSettings = Object.freeze({sound:false,motion:false,contrast:false,pace:3,theme:'pine',pin:1});
 export function freshState() {
-  return {version:1,settings:{...defaultSettings},units:{},models:{},session:null};
+  return {version:1,settings:{...defaultSettings},units:{},models:{},projects:{choices:{},credits:{}},session:null};
 }
 const emptyCount = () => ({independent:0,assisted:0});
 const isObject = o => o !== null && typeof o === 'object' && !Array.isArray(o);
@@ -199,6 +208,22 @@ export function unitProgress(state, unit) {
     mastered:skills.filter(s => s.independent >= 2).length,total:skills.length};
 }
 export function markExplored(state, unit) { record(state, unit).explored = true; }
+// Units can contribute to the same project. A session snapshots its project so
+// changing a preference never moves a paused question or its earned credits.
+export function getProjectId(state, unitId) {
+  return state.projects.choices[unitId] ?? defaultProjects.get(unitId);
+}
+export function setProjectId(state, unitId, projectId) {
+  if (!defaultProjects.has(unitId) || !projectIds.has(projectId)) throw new RangeError('Choose a listed unit and project.');
+  state.projects.choices[unitId] = projectId;
+}
+export function projectCredits(state, projectId) {
+  return state.projects.credits[projectId] ?? 0;
+}
+function nextProjectStage(state, projectId) {
+  return Math.min(PROJECT_STAGES, 1 + Math.floor(projectCredits(state, projectId) / TASKS_PER_STAGE));
+}
+
 const freshSeed = () => Math.floor(Math.random() * MAX_SEED);
 function skillSeed(state, id, skill, scheduled = 0) {
   const evidence = state.units[id]?.skills?.[skill] || emptyCount();
@@ -231,7 +256,9 @@ export function startSession(state, unit, mode='practice', count=state.settings.
     : chooseSkills(state,unit,length,preferredSkill).map(skill =>
         ({skill,seed:skillSeed(state, unit.id, skill, planned[skill]++)}));
   if (!items.length) throw new Error('This activity has no questions.');
+  const projectId = getProjectId(state, unit.id);
   state.session = {unitId:unit.id,mode,seed,items,index:0,assisted:false,solved:false,attempts:0,
+    bank:1,projectId,projectStage:nextProjectStage(state,projectId),outcome:'pending',unlockedStage:0,
     challengeAssisted:false,answer:'',draft:'',done:false};
   return state.session;
 }
@@ -239,16 +266,33 @@ export function currentQuestion(state, unit) {
   const s = state.session;
   if (!s || s.done || unit.id !== s.unitId) return null;
   const item = s.items[s.index];
-  return s.mode === 'challenge' ? unit.challenge(s.seed).steps[s.index] : unit.skills[item.skill].make(item.seed);
+  if (s.mode === 'challenge') return unit.challenge(s.seed).steps[s.index];
+  const skill = unit.skills[item.skill];
+  // Custom question banks keep their authored generators even when their unit
+  // and skill indices match a skill in the shipped curriculum.
+  if (s.bank === 1 && curriculum.get(unit.id)?.skills[item.skill]?.make === skill.make) {
+    const task = missionQuestion(s.projectId, unit, item.skill, item.seed, s.projectStage);
+    if (task) return task;
+  }
+  return skill.make(item.seed);
 }
 export function markHint(state) {
   const s = state.session;
   if (s && !s.done && !s.solved) s.assisted = true;
 }
-function completeItem(state, unit) {
+function completeItem(state, unit, outcome) {
   const s = state.session;
   if (s.solved) return;
   s.solved = true;
+  s.outcome = outcome;
+  if (outcome === 'answered') {
+    const before = projectCredits(state, s.projectId);
+    const after = Math.min(MAX_COUNT, before + 1);
+    state.projects.credits[s.projectId] = after;
+    if (after !== before && after <= PROJECT_STAGES * TASKS_PER_STAGE && after % TASKS_PER_STAGE === 0) {
+      s.unlockedStage = after / TASKS_PER_STAGE;
+    }
+  }
   const r = record(state,unit);
   const item = s.items[s.index];
   if (s.mode === 'practice') {
@@ -261,19 +305,22 @@ function completeItem(state, unit) {
 }
 export function submitAnswer(state, unit, input) {
   const q = currentQuestion(state,unit);
-  if (!q) return {correct:false, valid:false, message:'Open an activity first.'};
+  if (!q) return {correct:false, valid:false, creditEarned:false, unlockedStage:0, message:'Open an activity first.'};
   const s = state.session;
-  if (s.solved) return {correct:true, valid:true, message:'This answer is already recorded.'};
-  const result = validateAnswer(q,input);
+  if (s.solved) return {correct:true, valid:true, creditEarned:false, unlockedStage:0, message:'This answer is already recorded.'};
+  const result = {...validateAnswer(q,input), creditEarned:false, unlockedStage:0};
   s.draft = String(input ?? '').slice(0,MAX_ANSWER);
   if (!result.valid) return result;
   s.attempts++;
   if (result.correct) {
     s.answer = s.draft;
-    completeItem(state,unit);
+    completeItem(state,unit,'answered');
+    result.creditEarned = true;
+    result.unlockedStage = s.unlockedStage;
   } else {
     s.assisted = true;
-    if (s.mode === 'practice' && s.attempts >= 2) {
+    // The place-value chart already expands the learner’s own number on a retry.
+    if (s.mode === 'practice' && s.attempts >= 2 && !q.placeValue) {
       const example = unit.skills[s.items[s.index].skill].worked;
       if (example) result.message += ' Compare this worked example. ' + example;
     }
@@ -287,9 +334,9 @@ export function revealSolution(state, unit) {
   if (!s.solved) {
     s.assisted = true;
     s.answer = String(q.answer);
-    completeItem(state,unit);
+    completeItem(state,unit,'revealed');
   }
-  return {correct:true, message:q.solution,answer:q.answer};
+  return {correct:true, creditEarned:false, unlockedStage:0, message:q.solution,answer:q.answer};
 }
 export function nextQuestion(state) {
   const s = state.session;
@@ -301,7 +348,8 @@ export function nextQuestion(state) {
       const item = s.items[s.index];
       item.seed = skillSeed(state, s.unitId, item.skill);
     }
-    Object.assign(s,{assisted:false,solved:false,attempts:0,answer:'',draft:''});
+    Object.assign(s,{assisted:false,solved:false,attempts:0,answer:'',draft:'',outcome:'pending',
+      unlockedStage:0,projectStage:nextProjectStage(state,s.projectId)});
   }
   return s;
 }
@@ -350,7 +398,31 @@ function cleanModels(models) {
   }
   return result;
 }
-function cleanSession(value, units) {
+function cleanProjects(value, units) {
+  const result = {choices:{},credits:{}};
+  if (value === undefined) {
+    // Legacy records combined solved-after-help and revealed items in one
+    // count. Only independent evidence proves that the learner gave an answer.
+    // The shipped legacy challenges all consist of three steps.
+    for (const [unitId, record] of Object.entries(units)) {
+      const earned = record.skills.reduce((sum, skill) => sum + skill.independent, 0)
+        + 3 * record.challenge.independent;
+      if (earned) result.credits[defaultProjects.get(Number(unitId))] = Math.min(MAX_COUNT, earned);
+    }
+    return result;
+  }
+  if (!isObject(value) || !isObject(value.choices) || !isObject(value.credits)) invalidFile();
+  for (const [unitId, projectId] of Object.entries(value.choices)) {
+    if (!/^[1-6]$/.test(unitId) || !projectIds.has(projectId)) invalidFile();
+    result.choices[unitId] = projectId;
+  }
+  for (const [projectId, count] of Object.entries(value.credits)) {
+    if (!projectIds.has(projectId)) invalidFile();
+    result.credits[projectId] = integer(count,0,MAX_COUNT);
+  }
+  return result;
+}
+function cleanSession(value, units, state) {
   if (value === null) return null;
   if (!isObject(value) || !['practice','challenge'].includes(value.mode) || !Array.isArray(value.items)) invalidFile();
   const id = integer(value.unitId,1,6);
@@ -371,6 +443,23 @@ function cleanSession(value, units) {
     challengeAssisted:boolean(value.challengeAssisted ?? false),answer:string(value.answer,MAX_ANSWER),
     draft:string(value.draft,MAX_ANSWER),done:boolean(value.done)};
   if (session.done && (!session.solved || session.index !== length-1)) invalidFile();
+  // Preserve the generator used to write the original question, even if a
+  // learner imports their file after the project's default changes.
+  session.bank = value.bank === undefined ? 0 : integer(value.bank,0,1);
+  session.projectId = value.projectId === undefined && session.bank === 0
+    ? defaultProjects.get(id) : value.projectId;
+  if (!projectIds.has(session.projectId)) invalidFile();
+  session.projectStage = value.projectStage === undefined && session.bank === 0
+    ? nextProjectStage(state,session.projectId) : integer(value.projectStage,1,PROJECT_STAGES);
+  session.outcome = value.outcome === undefined && session.bank === 0
+    ? (session.solved ? 'legacy' : 'pending') : value.outcome;
+  session.unlockedStage = value.unlockedStage === undefined && session.bank === 0
+    ? 0 : integer(value.unlockedStage,0,PROJECT_STAGES);
+  const allowedOutcomes = session.bank === 0 ? ['pending','answered','revealed','legacy'] : ['pending','answered','revealed'];
+  if (!allowedOutcomes.includes(session.outcome) || session.solved === (session.outcome === 'pending') ||
+    session.outcome === 'revealed' && !session.assisted ||
+    session.unlockedStage && (session.outcome !== 'answered' ||
+        projectCredits(state,session.projectId) < session.unlockedStage * TASKS_PER_STAGE)) invalidFile();
   return session;
 }
 export function exportProgress(state) {
@@ -392,7 +481,8 @@ export function importProgress(json, units) {
     result.units[key] = {skills:obj.skills.map(counter),challenge:counter(obj.challenge),explored:boolean(obj.explored)};
   }
   result.models = cleanModels(value.models);
-  result.session = cleanSession(value.session,units);
+  result.projects = cleanProjects(value.projects,result.units);
+  result.session = cleanSession(value.session,units,result);
   return result;
 }
 export function loadProgress(storage, units) {
