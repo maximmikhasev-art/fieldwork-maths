@@ -1,3 +1,9 @@
+import { createPupilStore, normalisePupilCode } from './profiles.js';
+import { makePupilTransfer, consumePupilTransfer } from './pupil-transfer.js';
+import { createPupilSync } from './pupil-sync.js';
+import { createCloudClient } from './cloud.js';
+import { CLOUD_ENDPOINT, CLOUD_SITE_ORIGIN } from './cloud-config.js';
+import { pupilPicker, pupilDashboard } from './pupil-ui.js';
 import { unitsA } from './units-a.js';
 import { unitsB } from './units-b.js';
 import { projects } from './projects.js';
@@ -38,10 +44,25 @@ const glyphs = {
   save:'<path d="M4 3h13l4 4v14H3V3zm3 0v7h10V3m-10 18v-7h10v7"/>',
   download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',close:'<path d="m5 5 14 14M19 5 5 19"/>'
 };
-const app = Vue.createApp({
-  setup() {
+const mainSave = 'fieldwork-maths.progress.v1';
+const canonical = value => JSON.stringify(importProgress(JSON.stringify(value),units));
+const learnerDesk = {
+  props: {pupil:Object,store:Object,client:Object,remembered:Boolean,newProfile:Boolean},
+  emits: ['exit','cancel-transfer'],
+  setup(props,{emit}) {
     const {reactive,ref,computed,watch,nextTick,onMounted,onBeforeUnmount} = Vue;
-    const loaded = loadProgress(undefined,units);
+    const adapter = props.store.storageFor(props.pupil.id);
+    const loaded = loadProgress(adapter,units);
+    let diskSnapshot = adapter.getItem(mainSave);
+    const cloudEnabled = Boolean(props.client);
+    const pupilDetails = {id:props.pupil.id,name:props.pupil.name};
+    const syncPhase = ref(cloudEnabled?'pending':'local');
+    const syncLabel = ref(cloudEnabled?'Checking your online save…':'Saved on this device only.');
+    const passKept=ref(!props.newProfile||props.remembered);
+    const passShown = ref(false),passMessage = ref(''),forgetConfirm = ref(false),leaving = ref(false);
+    const matchingDisk = () => {
+      if (adapter.getItem(mainSave) !== diskSnapshot) throw new Error('Another tab changed this pupil’s work. Export this copy if needed, then choose the pupil again.');
+    };
     const state = reactive(loaded.state);
     const warning=ref(loaded.warning),page=ref('atlas'),stage=ref('explore'),unitId=ref(1),filter=ref('All units'),modal=ref(''),modelKey=ref(0);
     const dialog=ref(null),file=ref(null),answerInput=ref(null),questionTitle=ref(null),hintOpen=ref(false),revealed=ref(false),message=ref('');
@@ -85,10 +106,63 @@ const app = Vue.createApp({
     const modes={explore:'Explore',practice:'Guided practice',challenge:'Field challenge'};
     const stageIcons={explore:'compass',practice:'pencil',challenge:'flag'};
     const switches=[{key:'sound',name:'Answer sounds',description:'A short tone after a correct answer'},{key:'motion',name:'Gentle motion',description:'Short project animations and interface transitions'},{key:'contrast',name:'High contrast',description:'Darker text and stronger outlines'}];
-    const modalTitles={settings:'Learning settings',pin:'Your field pin',backup:'Progress & backup',replace:'Choose a session'};
+    const modalTitles={transfer:'Open another pupil?',profile:'Pupil profile',settings:'Learning settings',pin:'Your field pin',backup:'Progress & backup',replace:'Choose a session'};
     const paceOptions=computed(()=>[...new Set([1,3,5,8,state.settings.pace])].sort((a,b)=>a-b));
     const formatHelp=computed(()=>question.value?.placeValue ? 'Enter the value as a decimal or fraction.' : ({number:'Enter a number. Use a minus sign for a negative value.',pair:'Enter the horizontal coordinate first, then the vertical coordinate. Example: (2, −3).',expression:'Use x for the variable. You can type x^2 for x².',text:'Type your answer in the format requested.'})[question.value?.kind||'number']);
-    const persist=()=>{const result=saveProgress(Vue.toRaw(state));if(!result.ok)warning.value=result.warning;};
+    const report=(phase,text)=>{syncPhase.value=phase;syncLabel.value=text;};
+    const sync=createPupilSync({
+      client:props.client,pass:props.pupil.code,name:props.pupil.name,
+      read:()=>{matchingDisk();return canonical(Vue.toRaw(state));}, normalise:canonical,
+      metadata:()=>props.store.getSync(props.pupil.id),acknowledge:meta=>props.store.setSync(props.pupil.id,meta),report,
+      apply:json=>{
+        matchingDisk();
+        const original={...Vue.toRaw(state)};
+        Object.assign(state,importProgress(json,units));
+        const result=saveProgress(Vue.toRaw(state),adapter);
+        if(!result.ok){Object.assign(state,original);throw new Error(result.warning);}
+        diskSnapshot=adapter.getItem(mainSave);modelKey.value++;pendingImport.value=null;
+        hintOpen.value=false;revealed.value=false;message.value='';
+        if(page.value==='session'&&!state.session)go('dashboard');
+      }
+    });
+    const persist=()=>{
+      const result=saveProgress(Vue.toRaw(state),adapter);
+      if(!result.ok){warning.value=result.warning;report('error',result.warning);return false;}
+      diskSnapshot=adapter.getItem(mainSave);sync.changed();return true;
+    };
+    const transfer=computed(()=>{
+      if(!passShown.value||!cloudEnabled||syncPhase.value!=='saved')return null;
+      try{return makePupilTransfer(props.pupil.code);}catch{return null;}
+    });
+    const resumeLabel=computed(()=>unfinished.value?labels[session.value.unitId].name+' · Question '+(session.value.index+1)+' of '+session.value.items.length:'');
+    function showPass(){passShown.value=!passShown.value;passMessage.value='';}
+    async function copyPass(){
+      try{await navigator.clipboard.writeText(props.pupil.code);passMessage.value='Pupil pass copied.';}
+      catch{passShown.value=true;passMessage.value='Select and copy the pass below.';}
+    }
+    function refreshOnline(){return sync.refresh();}
+    function resolveOnline(action){return sync.resolve(action);}
+    async function leaveProfile(forget=false){
+      if(leaving.value)return;
+      leaving.value=true;
+      try{
+        if(!passKept.value && !forgetConfirm.value){
+          if(modal.value!=='profile')openModal('profile');
+          passMessage.value='Keep your private pass before leaving. This device will forget your name when you leave.';return;
+        }
+        if(cloudEnabled && ['pending','working'].includes(syncPhase.value))await sync.refresh();
+        if(!props.remembered && syncPhase.value!=='saved' && !forgetConfirm.value){
+          if(modal.value!=='profile')openModal('profile');
+          forgetConfirm.value=true;passMessage.value='Your latest changes have not reached the online save. Export a copy before leaving this device.';return;
+        }
+        if(forget && props.remembered) props.store.forget(props.pupil.id);
+        sync.stop();emit('exit');
+      }catch(e){warning.value=e.message;}
+      finally{leaving.value=false;}
+    }
+    function watchOnline(){if(document.visibilityState!=='hidden' && cloudEnabled && syncPhase.value!=='conflict')sync.refresh();}
+    function onHide(){if(cloudEnabled && syncPhase.value==='pending')sync.refresh();}
+    function watchVisibility(){if(document.visibilityState==='hidden')onHide();else watchOnline();}
     function applySettings(){document.documentElement.dataset.contrast=state.settings.contrast?'high':'normal';document.documentElement.dataset.motion=state.settings.motion?'on':'off';}
     watch(()=>[state.settings.contrast,state.settings.motion],applySettings,{immediate:true,flush:'sync'});
     function go(path){const h='#/'+path;if(location.hash!==h)location.hash=h;else route();}
@@ -105,17 +179,30 @@ const app = Vue.createApp({
         page.value='workshop';
       }
       else if(parts[0]==='unit' && units.some(u=>u.id===Number(parts[1]))){const id=Number(parts[1]);if(unitId.value!==id)selectedSkill.value=null;unitId.value=id;stage.value=Object.hasOwn(modes,parts[2])?parts[2]:'explore';page.value='unit';}
-      else page.value='atlas';
+      else if(parts[0]==='atlas')page.value='atlas';
+      else page.value='dashboard';
       justEarned.value=false;hintOpen.value=false;message.value='';revealed.value=false;
-      document.title=(page.value==='atlas'?'Learning atlas':page.value==='workshop'?(workshopProject.value?.name||'Engineering workshop'):page.value==='journal'?'Field journal':page.value==='unit'?labels[unitId.value].name:'Maths session')+' · Fieldwork Maths';
+      document.title=(page.value==='dashboard'?props.pupil.name+'’s dashboard':page.value==='atlas'?'Learning atlas':page.value==='workshop'?(workshopProject.value?.name||'Engineering workshop'):page.value==='journal'?'Field journal':page.value==='unit'?labels[unitId.value].name:'Maths session')+' · Fieldwork Maths';
     }
     function handleHash(){route();window.scrollTo(0,0);focusMain();}
     route();
-    onMounted(()=>window.addEventListener('hashchange',handleHash));
-    onBeforeUnmount(()=>window.removeEventListener('hashchange',handleHash));
+    onMounted(()=>{
+      window.addEventListener('hashchange',handleHash);
+      window.addEventListener('online',watchOnline);window.addEventListener('focus',watchOnline);
+      document.addEventListener('visibilitychange',watchVisibility);
+      if(cloudEnabled)sync.refresh();
+      if(cloudEnabled&&props.newProfile&&!props.remembered)openModal('profile');
+      else focusMain();
+    });
+    onBeforeUnmount(()=>{
+      window.removeEventListener('hashchange',handleHash);window.removeEventListener('online',watchOnline);
+      window.removeEventListener('focus',watchOnline);document.removeEventListener('visibilitychange',watchVisibility);
+      sync.stop();
+    });
     function primaryAction(){if(unfinished.value)return go('session');const suggested=units.find(u=>status(u)==='In progress')||units.find(u=>status(u)==='Not started')||units[0];go('unit/'+suggested.id+'/explore');}
-    function openModal(value){modal.value=value;importMessage.value='';pendingImport.value=null;nextTick(()=>{if(!dialog.value.open)dialog.value.showModal();});}
-    function closeModal(){dialog.value.close();modal.value='';}
+    function openModal(value){passShown.value=false;passMessage.value='';forgetConfirm.value=false;modal.value=value;importMessage.value='';pendingImport.value=null;nextTick(()=>{if(!dialog.value.open)dialog.value.showModal();});}
+    function cancelModal(){if(modal.value==='transfer')emit('cancel-transfer');passShown.value=false;modal.value='';}
+    function closeModal(){if(modal.value==='transfer')emit('cancel-transfer');dialog.value.close();passShown.value=false;passMessage.value='';forgetConfirm.value=false;modal.value='';}
     function backdrop(e){if(e.target!==dialog.value)return;const box=dialog.value.getBoundingClientRect();if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)closeModal();}
     function toggle(key){state.settings[key]=!state.settings[key];persist();}
     function setPace(e){state.settings.pace=Number(e.target.value);persist();}
@@ -143,10 +230,89 @@ const app = Vue.createApp({
     async function readBackup(e){const f=e.target.files?.[0];e.target.value='';pendingImport.value=null;if(!f)return;try{if(f.size>500000)throw Error('This file is too large for a progress backup.');pendingImport.value=importProgress(await f.text(),units);importMessage.value='Valid progress backup found.';}catch(err){importMessage.value=err.message;}}
     function cancelImport(){pendingImport.value=null;importMessage.value='Current progress kept.';}
     function applyBackup(){if(!pendingImport.value)return;Object.assign(state,pendingImport.value);modelKey.value++;pendingImport.value=null;warning.value='';persist();closeModal();go('journal');}
-    return {justEarned,projects,credits,projectFor,currentBuild,workshopId,workshopProject,workshopEarned,viewedStage,sessionStage,workshopUnit,activeUnit,workshopPath,milestonesEarned,nextMilestone,enableMotion,chooseUnitProject,buildWith,continueProject,launchFeatured,state,units,labels,image:n=>FIELD_ASSETS[n],pad:n=>String(n).padStart(2,'0'),warning,page,stage,unit,filter,filteredUnits,status,startedCount,progress,session,sessionUnit,unfinished,question,skillsTotal,secureTotal,exploredTotal,challengeTotal,modes,stageIcons,modal,modalTitles,dialog,file,answerInput,questionTitle,hintOpen,revealed,message,selectedSkill,pendingImport,importMessage,modelKey,switches,paceOptions,formatHelp,focusMain,go,primaryAction,openModal,closeModal,backdrop,toggle,setPace,setPin,saveModel,recordExploration,sameSession,begin,startPending,resumeExisting,draft,pause,check,hint,reveal,next,backup,readBackup,applyBackup,cancelImport};
+    return {pupilDetails,transfer,passKept,cloudEnabled,syncPhase,syncLabel,passShown,passMessage,forgetConfirm,leaving,resumeLabel,requestTransfer:()=>openModal('transfer'),showPass,copyPass,refreshOnline,resolveOnline,leaveProfile,justEarned,projects,credits,projectFor,currentBuild,workshopId,workshopProject,workshopEarned,viewedStage,sessionStage,workshopUnit,activeUnit,workshopPath,milestonesEarned,nextMilestone,enableMotion,chooseUnitProject,buildWith,continueProject,launchFeatured,state,units,labels,image:n=>FIELD_ASSETS[n],pad:n=>String(n).padStart(2,'0'),warning,page,stage,unit,filter,filteredUnits,status,startedCount,progress,session,sessionUnit,unfinished,question,skillsTotal,secureTotal,exploredTotal,challengeTotal,modes,stageIcons,modal,modalTitles,dialog,file,answerInput,questionTitle,hintOpen,revealed,message,selectedSkill,pendingImport,importMessage,modelKey,switches,paceOptions,formatHelp,focusMain,go,primaryAction,openModal,closeModal,backdrop,toggle,setPace,setPin,cancelModal,saveModel,recordExploration,sameSession,begin,startPending,resumeExisting,draft,pause,check,hint,reveal,next,backup,readBackup,applyBackup,cancelImport};
   },
   template:document.getElementById('interface').innerHTML
+};
+function temporaryStorage(){
+  const values=new Map();
+  return {get length(){return values.size;},key:i=>[...values.keys()][i]??null,getItem:k=>values.get(k)??null,
+    setItem:(k,v)=>values.set(k,String(v)),removeItem:k=>values.delete(k)};
+}
+const app=Vue.createApp({
+  setup(){
+    const {ref,shallowRef,onMounted,onBeforeUnmount,nextTick,markRaw}=Vue;
+    const initialPass=ref(consumePupilTransfer()||'');
+    const desk=ref(null);
+    const saved=createPupilStore(), active=shallowRef(null), pupils=ref([]), hasLegacy=ref(false), error=ref(''), busy=ref(false);
+    const testEndpoint=CLOUD_ENDPOINT&&['localhost','127.0.0.1','[::1]'].includes(new URL(CLOUD_ENDPOINT).hostname);
+    const client=CLOUD_ENDPOINT&&window.isSecureContext&&location.protocol!=='file:'&&(location.origin===CLOUD_SITE_ORIGIN||testEndpoint)
+      ? markRaw(createCloudClient(CLOUD_ENDPOINT)) : null;
+    function readNames(){
+      try{pupils.value=saved.list();hasLegacy.value=saved.hasLegacy();}
+      catch{error.value='This browser could not read saved pupil names. Check that website storage is allowed.';}
+    }
+    function enter(pupil,store,remembered,newProfile=false){initialPass.value='';active.value={pupil,store:markRaw(store),remembered,newProfile};error.value='';}
+    function select(id){try{enter(saved.get(id),saved,true);}catch(e){error.value=e.message;readNames();}}
+    function chooseStore(remember){return remember?saved:createPupilStore(temporaryStorage());}
+    function create({name,claimLegacy,remember=true}){
+      if(busy.value)return;
+      try{
+        const remembered=Boolean(remember||!client),store=chooseStore(remembered);
+        const pupil=store.create(name,{claimLegacy:Boolean(claimLegacy&&remembered)});
+        enter(pupil,store,remembered,true);
+      }catch(e){error.value=e.name==='QuotaExceededError'?'This device has no space to save another pupil.':e.message;}
+    }
+    async function link({code,remember=true}){
+      if(!client||busy.value)return;
+      busy.value=true;error.value='';
+      let created,store;
+      try{
+        const pass=normalisePupilCode(code);
+        store=chooseStore(remember);
+        const existing=store.findByCode(pass);
+        if(existing){enter(existing,store,remember);return;}
+        const online=await client.load(pass);
+        if(!online)throw new Error('No online profile was found for that pass. Check the pass or open the original device and check its save status.');
+        const data=importProgress(JSON.stringify(online.data.state),units);
+        created=store.create(online.data.name,{code:pass});
+        const adapter=store.storageFor(created.id), loaded=loadProgress(adapter,units);
+        Object.assign(loaded.state,data);
+        const written=saveProgress(loaded.state,adapter);
+        if(!written.ok)throw new Error(written.warning);
+        store.setSync(created.id,{revision:online.revision,base:canonical(data)});
+        enter(created,store,remember);
+      }catch(e){
+        if(created){try{store.forget(created.id);}catch{/* Surface the original error. */}}
+        error.value=e.code==='network'?'Connect to the internet to open a pupil pass for the first time.':e.message;
+      }finally{busy.value=false;}
+    }
+    function exit(){
+      active.value=null;
+      try{history.replaceState(null,'',location.pathname+location.search+'#/dashboard');}
+      catch{location.hash='/dashboard';}
+      document.documentElement.dataset.contrast='normal';document.documentElement.dataset.motion='off';
+      document.title='Choose a pupil · Fieldwork Maths';readNames();window.scrollTo(0,0);
+      nextTick(()=>document.querySelector('h1')?.focus({preventScroll:true}));
+    }
+    readNames();
+    document.title='Choose a pupil · Fieldwork Maths';
+    function incomingPass(){
+      const pass=consumePupilTransfer();if(!pass)return;
+      initialPass.value=pass;
+      if(active.value)desk.value?.requestTransfer();
+    }
+    onMounted(()=>{window.addEventListener('storage',readNames);window.addEventListener('hashchange',incomingPass,true);});
+    onBeforeUnmount(()=>{window.removeEventListener('storage',readNames);window.removeEventListener('hashchange',incomingPass,true);});
+    return {desk,initialPass,active,pupils,hasLegacy,client,error,busy,select,create,link,exit};
+  },
+  template:`<learner-desk v-if="active" ref="desk" :key="active.pupil.id" :pupil="active.pupil" :store="active.store" :remembered="active.remembered" :new-profile="active.newProfile" :client="client" @cancel-transfer="initialPass=''" @exit="exit"/>
+    <template v-else><a class="skip" href="#picker-main">Skip to main content</a><header class="topbar"><div class="topin picker-topbar"><div class="brand"><span class="brandmark"><i-glyph name="rose"/></span><span>Fieldwork <i>Maths</i></span></div></div></header>
+    <main id="picker-main" tabindex="-1" aria-labelledby="entry-heading"><pupil-picker :initial-pass="initialPass" :pupils="pupils" :has-legacy="hasLegacy" :cloud-enabled="!!client" :busy="busy" :error="error" @select="select" @create="create" @link="link"/></main></template>`
 });
+app.component('learner-desk',learnerDesk);
+app.component('pupil-picker',pupilPicker);
+app.component('pupil-dashboard',pupilDashboard);
 app.component('i-glyph',{props:['name'],template:'<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" v-html="drawing"></svg>',computed:{drawing(){return glyphs[this.name]||'';}}});
 app.component('model-lab',{props:['unit','initial'],emits:['change'],template:'<div ref="holder"></div>',mounted(){this.controller=mountModel(this.$refs.holder,this.unit.id,this.initial||{},value=>this.$emit('change',value));},beforeUnmount(){this.controller?.destroy();}});
 app.component('project-drawing',projectDrawing);

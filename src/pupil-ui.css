@@ -1,0 +1,117 @@
+.pupil-entry {
+  display:grid; grid-template-columns:minmax(0,1.1fr) minmax(210px,.9fr);
+  overflow:hidden; border:1px solid var(--line); border-radius:14px; background:var(--white);
+}
+.pupil-entry-form {padding:clamp(22px,4.4vw,64px); min-width:0}
+.pupil-entry h1, .pupil-dash-heading h1, .pupil-entry h2, .pupil-feature h2,
+.pupil-shelf h2, .pupil-build-link h3 {
+  font-family:var(--serif); font-weight:400; letter-spacing:-.045em;
+}
+.pupil-entry h1, .pupil-dash-heading h1 {
+  font-size:clamp(2.45rem,4.5vw,4.45rem); line-height:1.04;
+  margin:12px 0; overflow-wrap:anywhere;
+}
+.pupil-entry h1 span,.pupil-dash-heading h1 span {color:#8a642f}
+.pupil-lead {max-width:49ch; color:var(--muted); line-height:1.55}
+.pupil-choice {border-top:1px solid var(--line); margin-top:24px; padding-top:20px}
+.pupil-choice h2 {font-size:1.65rem; line-height:1.2; margin-bottom:12px}
+.pupil-choice h2:focus {outline:none}
+.pupil-choice>p,.pupil-field>p,.pupil-local-note {color:var(--muted); font-size:.94rem; line-height:1.45}
+.pupil-field {display:grid; gap:6px}
+.pupil-field label {font-weight:700; font-size:.96rem}
+.pupil-field input {min-height:48px; width:100%; padding:9px 12px; border:1px solid #707d70; background:var(--white); font-size:1rem}
+.pupil-check {min-height:44px; display:flex; align-items:flex-start; gap:9px; margin:15px 0; font-size:.91rem; cursor:pointer}
+.pupil-check input {flex:0 0 auto; width:19px; height:19px; margin:2px 0 0; accent-color:var(--forest)}
+.pupil-check small,.pupil-pin small {display:block; font-size:.85rem; color:var(--muted); line-height:1.4; margin-top:2px}
+.legacy-choice {background:var(--light); border-radius:7px; padding:11px}
+.pupil-local-note {margin:10px 0}
+.pupil-choice .primary,.pupil-choice .secondary,.pupil-methods .text-btn,.pupil-dashboard .primary,
+.pupil-dashboard .secondary,.pupil-dashboard .text-btn,.pupil-dashboard .hero-link {min-height:44px}
+.pupil-choice form>.primary {margin-top:3px}
+.pupil-methods,.pupil-account-actions,.pupil-feature-actions {display:flex; flex-wrap:wrap; align-items:center; gap:6px 13px}
+.pupil-methods {margin-top:14px}
+.pupil-methods .text-btn,.pupil-account-actions .text-btn {padding:8px 2px; text-decoration:underline; text-underline-offset:3px}
+.pupil-names,.pupil-earned,.pupil-pin-grid {list-style:none; padding:0; margin:0}
+.pupil-names {display:grid; gap:7px; margin:11px 0 18px}
+.pupil-names li button {border:1px solid var(--line); background:var(--paper); padding:8px 13px; width:100%; min-height:52px; display:flex; gap:12px; align-items:center; text-align:left}
+.pupil-names li button:hover {border-color:var(--forest); background:var(--light)}
+.pupil-names li b {overflow-wrap:anywhere}
+.pupil-initial {display:grid; place-items:center; border-radius:50%; width:32px; height:32px; flex:none; background:#dfe6d6; color:#334d35; font-weight:700}
+.pupil-forward {margin-left:auto; transform:rotate(180deg)}
+.pupil-error {margin-top:12px; padding:11px 13px; background:#f9ebd6; border-left:3px solid #956224; border-radius:2px; color:#4c381b; overflow-wrap:anywhere}
+.pupil-busy {color:var(--muted); font-size:.93rem}
+.pupil-busy:not(:empty) {margin-top:12px}
+.pupil-entry button:disabled {opacity:.6; cursor:wait}
+.pupil-entry-art {display:flex; flex-direction:column; justify-content:center; background:#112d32; color:#f2f4e8; padding:clamp(15px,2.2vw,35px); min-width:0}
+.pupil-entry-caption,.pupil-entry-art>p {display:flex; align-items:center; gap:8px}
+.pupil-entry-caption {font-weight:bold; font-size:.81rem; text-transform:uppercase; letter-spacing:.09em; color:#e9dbc0}
+.pupil-entry-caption .line-swatch {background:#efc77a}
+.pupil-entry-art .project-drawing {margin:clamp(10px,2.2vw,28px) 0}
+.pupil-entry-art>p {border-top:1px solid #617c76; padding-top:14px; font-size:.93rem; line-height:1.4}
+.pupil-dash-heading {display:flex; justify-content:space-between; align-items:center; gap:10px 24px; margin:4px 0 20px}
+.pupil-dash-heading>div {min-width:0}
+.pupil-dash-heading h1 {margin-bottom:3px}
+.pupil-account {flex:none; max-width:38%; text-align:right}
+.pupil-account-actions {justify-content:flex-end}
+.pupil-sync {display:flex; justify-content:flex-end; align-items:flex-start; gap:6px; font-size:.81rem; color:var(--muted); margin-top:4px}
+.pupil-sync .glyph,.pupil-next .glyph {margin-top:.25em}
+.pupil-feature {display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); border-radius:12px; overflow:hidden; background:#163b37; color:#f6f7ea}
+.pupil-feature-copy {padding:clamp(20px,2.7vw,38px); align-self:center}
+.pupil-feature-copy>.overline {color:#d1dec8}
+.pupil-feature h2 {font-size:clamp(2rem,3.5vw,3.45rem); line-height:1.07; margin:10px 0}
+.pupil-feature-copy>p {color:#edf0e4; line-height:1.45}
+.pupil-next {display:flex; align-items:flex-start; gap:7px; color:#f7d699; margin-top:12px; line-height:1.4; font-size:.92rem}
+.pupil-feature-actions {margin-top:17px}
+.pupil-feature-actions .hero-link {display:inline-flex; align-items:center; padding:6px 2px}
+.pupil-feature-plate {display:grid; align-items:center; background:#112d32; min-width:0}
+.pupil-shelf {margin-top:clamp(24px,3.5vw,45px)}
+.pupil-shelf-heading {display:flex; align-items:baseline; justify-content:space-between; gap:5px 15px; flex-wrap:wrap}
+.pupil-shelf h2 {font-size:clamp(1.8rem,3vw,2.6rem)}
+.pupil-shelf-heading>span {color:var(--forest); font-weight:700; font-size:.92rem}
+.pupil-shelf>p {margin:6px 0 15px; color:var(--muted); max-width:80ch; font-size:.96rem}
+.pupil-build-grid {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; align-items:start}
+.pupil-build-card {border:1px solid var(--line); border-radius:8px; background:var(--white); min-width:0}
+.pupil-build-link {display:flex; align-items:center; gap:12px; padding:8px; min-height:76px; text-decoration:none; color:var(--ink)}
+.pupil-build-link:hover h3,.pupil-earned a:hover,.pupil-pin:hover b {text-decoration:underline}
+.pupil-build-art {width:32%; max-width:112px; flex:none; border-radius:5px; overflow:hidden}
+.pupil-build-link h3 {font-size:1.25rem; margin-bottom:4px; overflow-wrap:anywhere; letter-spacing:-.03em}
+.pupil-build-link span {display:block; color:var(--muted); font-size:.84rem}
+.pupil-earned {border-top:1px solid var(--line); padding:0 10px}
+.pupil-earned li+li {border-top:1px solid var(--line)}
+.pupil-earned a {display:flex; align-items:center; gap:8px; min-height:44px; padding:5px 2px; font-weight:bold; font-size:.88rem; line-height:1.3}
+.pupil-pin-grid {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
+.pupil-pin {display:flex; align-items:center; min-height:80px; gap:12px; padding:10px; border:1px solid var(--line); background:var(--white); border-radius:8px; color:var(--ink); text-decoration:none}
+.pupil-pin .specimen {width:51px; height:51px}
+.pupil-pin:not(.earned) .specimen {filter:grayscale(1)}
+.pupil-pin b {font-size:.96rem}
+.pupil-pin strong {font-size:.75rem; color:var(--muted)}
+.pupil-pin.earned strong {color:var(--forest)}
+.pupil-journal {margin-top:15px}
+[data-contrast=high] .pupil-build-card,[data-contrast=high] .pupil-pin,[data-contrast=high] .pupil-names li button {border-color:var(--ink)}
+@media(max-width:930px) {
+  .pupil-build-grid,.pupil-pin-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:750px) {
+  .pupil-entry {grid-template-columns:minmax(0,1.3fr) minmax(160px,.7fr)}
+  .pupil-entry-form {padding:23px}
+  .pupil-dash-heading {flex-wrap:wrap}
+  .pupil-account {max-width:100%; text-align:left}
+  .pupil-account-actions,.pupil-sync {justify-content:flex-start}
+}
+@media(max-width:600px) {
+  .pupil-entry,.pupil-feature {grid-template-columns:1fr}
+  .pupil-entry-art {display:block; padding:15px}
+  .pupil-entry-art .project-drawing {max-width:320px; margin:0 auto}
+  .pupil-entry-art>p {padding-top:8px}
+  .pupil-feature-plate {display:none}
+  .pupil-build-art {width:34%}
+}
+@media(max-width:500px) {
+  .pupil-entry-form {padding:19px}
+  .pupil-build-grid,.pupil-pin-grid {grid-template-columns:1fr}
+  .pupil-shelf-heading {column-gap:8px}
+  .pupil-build-art {width:94px}
+  .pupil-feature-copy {padding:19px}
+}
+.pupil-name-label {min-width:0; overflow-wrap:anywhere}
+.pupil-name-label small {display:block; color:var(--muted); font-size:.8rem}

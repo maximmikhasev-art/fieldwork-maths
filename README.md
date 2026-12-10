@@ -4,11 +4,11 @@ Fieldwork Maths is an offline-capable Year 7 mathematics field guide. Its six un
 
 ## Open the app
 
-Open the root `index.html` in a modern browser or serve it over HTTPS. The release includes all interface code, models, illustrations, questions and fonts. Settings and progress use local browser storage. Use **Progress & backup** when changing devices or browsers.
+Visit the [Year 7 maths site](https://maximmikhasev-art.github.io/fieldwork-maths/) on an iPad or computer. Create a pupil profile with a first name or nickname. A remembered pupil can select their name to return to their session, projects and achievements. On a different device, a private pupil pass opens a profile that has been saved online. The dashboard shows its save status. The downloadable `index.html` includes the maths activities, models, illustrations and fonts for use offline. JSON export and import provide a separate transfer and backup route.
 
 ## Work with the source
 
-Node.js 20 or newer is sufficient. No dependency installation or API credentials are required.
+Node.js 20 or newer builds the static app without dependency installation. Node.js 22.13 or newer also runs the Worker’s SQLite integration tests. The live online save service uses a client-owned Cloudflare Worker and D1 database. See the technical handoff for deployment and configuration.
 
 ```sh
 npm test

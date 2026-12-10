@@ -1,11 +1,13 @@
 <a class="skip" href="#main" @click.prevent="focusMain">Skip to main content</a>
 <header class="topbar">
-  <div class="topin"><a class="brand" href="#/atlas" aria-label="Fieldwork Maths home"><span class="brandmark"><i-glyph name="rose"/></span><span>Fieldwork <i>Maths</i></span></a>
+  <div class="topin"><a class="brand" href="#/dashboard" aria-label="My dashboard, Fieldwork Maths"><span class="brandmark"><i-glyph name="rose"/></span><span>Fieldwork <i>Maths</i></span></a>
   <nav aria-label="Main navigation"><a href="#/atlas" :class="{active:['atlas','unit','session'].includes(page)}" :aria-current="page==='atlas'?'page':null"><i-glyph name="atlas"/>Learning atlas</a><a href="#/workshop" :class="{active:page==='workshop'}" :aria-current="page==='workshop'?'page':null"><i-glyph name="tools"/>Workshop</a><a href="#/journal" :class="{active:page==='journal'}" :aria-current="page==='journal'?'page':null"><i-glyph name="journal"/>Field journal</a></nav>
-  <div class="top-actions"><button class="settings-btn" @click="openModal('settings')"><i-glyph name="settings"/><span>Settings</span></button><button class="pin" title="Choose your field pin" aria-label="Choose your field pin" @click="openModal('pin')"><img :src="image('unit-'+state.settings.pin)" alt=""></button></div></div>
+  <div class="top-actions"><a class="pupil-chip" href="#/dashboard" :aria-label="'My dashboard, '+pupil.name" :aria-current="page==='dashboard'?'page':null"><i-glyph name="compass"/><span>{{ pupil.name }}</span></a><button class="settings-btn" aria-label="Learning settings" @click="openModal('settings')"><i-glyph name="settings"/><span>Settings</span></button><button class="pin" title="Choose your field pin" aria-label="Choose your field pin" @click="openModal('pin')"><img :src="image('unit-'+state.settings.pin)" alt=""></button></div></div>
 </header>
-<main id="main" tabindex="-1" :class="{reading:page==='session'}">
+<main id="main" tabindex="-1" :aria-labelledby="page==='dashboard'?'pupil-dashboard-title':null" :class="{reading:page==='session'}">
   <div v-if="warning" class="alert" role="status">{{ warning }} <button @click="backup">Export progress</button></div>
+  <div v-if="cloudEnabled && ['conflict','error'].includes(syncPhase) && !warning" class="alert" role="status">{{ syncLabel }} <button @click="openModal('profile')">Manage online save</button></div>
+  <pupil-dashboard v-if="page==='dashboard'" :pupil="pupilDetails" :projects="projects" :credits="credits" :units="units" :labels="labels" :status="status" :unfinished="unfinished" :resume-label="resumeLabel" :sync-label="syncLabel" :cloud-enabled="cloudEnabled" :featured-id="currentBuild.id" @resume="launchFeatured" @manage="openModal('profile')" @switch-pupil="leaveProfile()"/>
   <template v-if="page==='atlas'">
     <section class="engineering-hero">
       <div class="hero-brief"><div class="overline"><span class="line-swatch"></span> YEAR 7 ENGINEERING WORKSHOP</div>
@@ -93,7 +95,7 @@
     <section v-else-if="session.done" class="panel complete"><div class="specimen large" :class="'colour-'+sessionUnit.id"><img :src="image('unit-'+sessionUnit.id)" alt=""></div><div class="overline">FIELD JOURNAL UPDATED</div><h1>Session complete.</h1><p>You finished {{ session.items.length }} {{ session.mode==='challenge'?'challenge steps':session.items.length===1?'practice question':'practice questions' }} in {{ labels[sessionUnit.id].name.toLowerCase() }}.</p><div class="after-session"><build-meter :credits="credits(currentBuild.id)" :project="currentBuild"/></div><div class="buttons"><button class="primary" @click="continueProject">Continue building</button><a class="secondary" :href="workshopPath(currentBuild)">Open workshop</a><a class="text-btn" href="#/journal">View field journal</a></div></section>
   </template>
   <template v-if="page==='journal'">
-    <header class="journal-head"><div><div class="overline"><i-glyph name="journal"/> YOUR PROGRESS</div><h1>Field journal<span>.</span></h1><p>Your explorations, practice and challenge records on this device.</p></div><button class="secondary" @click="openModal('backup')"><i-glyph name="save"/>Manage backup</button></header>
+    <header class="journal-head"><div><div class="overline"><i-glyph name="journal"/> YOUR PROGRESS</div><h1>Field journal<span>.</span></h1><p>Your explorations, practice and challenge records for {{ pupil.name }}.</p></div><button class="secondary" @click="openModal('backup')"><i-glyph name="save"/>Manage backup</button></header>
     <div class="stats"><div><b>{{ exploredTotal }} <small>/ 6</small></b><span>Models explored</span></div><div><b>{{ secureTotal }} <small>/ {{ skillsTotal }}</small></b><span>Skills secured</span></div><div><b>{{ challengeTotal }} <small>/ 6</small></b><span>Challenges finished</span></div></div>
     <div v-if="unfinished" class="resume-row"><span><b>Saved session</b> · {{ labels[session.unitId].name }}, question {{ session.index+1 }} of {{ session.items.length }}</span><button class="primary compact" @click="go('session')">Resume session</button></div>
     <header class="section-heading"><div><div class="overline">ENGINEERING WORKSHOP</div><h2>Project achievements</h2></div><a class="text-btn" href="#/workshop">All projects</a></header>
@@ -103,15 +105,43 @@
   </template>
 </main>
 <footer><span><i-glyph name="rose"/>Fieldwork Maths</span><button class="text-btn" @click="openModal('backup')"><i-glyph name="save"/> Progress &amp; backup</button></footer>
-<dialog ref="dialog" @cancel="modal=''" @close="modal=''" @click="backdrop" aria-labelledby="modal-title">
+<dialog ref="dialog" @cancel="cancelModal" @close="modal=''" @click="backdrop" aria-labelledby="modal-title">
   <div class="dialog-top"><h2 id="modal-title">{{ modalTitles[modal] }}</h2><button class="icon-button" aria-label="Close dialog" @click="closeModal"><i-glyph name="close"/></button></div>
+  <template v-if="modal==='transfer'"><p>A private pass was opened. Switch from {{ pupil.name }} to check the pass on the pupil screen?</p><div class="buttons"><button class="primary" :disabled="leaving" @click="leaveProfile()">Go to pupil screen</button><button class="secondary" @click="closeModal">Keep working</button></div></template>
+  <template v-if="modal==='profile'">
+    <p><b>{{ pupil.name }}</b> · {{ remembered?'Remembered in this browser':'Just for this visit' }}<span v-if="remembered"> · Device tag {{ pupil.id.slice(-4).toUpperCase() }}</span></p>
+    <p v-if="!passKept">This profile is open for this visit. Keep your private pass so you can find your workshop again.</p>
+    <p class="profile-status" role="status">{{ syncLabel }}</p>
+    <template v-if="cloudEnabled">
+      <div v-if="syncPhase==='conflict'" class="worked">
+        <p>Keep a backup of your current work before choosing. Your choice will become the profile’s saved progress.</p>
+        <div class="buttons"><button class="secondary" @click="backup">Export this device’s copy</button><button class="primary" @click="resolveOnline('online')">Use online copy</button><button class="secondary" @click="resolveOnline('device')">Use this device’s copy</button></div>
+      </div>
+      <button v-else-if="syncPhase!=='working'" class="text-btn" @click="refreshOnline"><i-glyph name="save"/>Check online save</button>
+      <div class="profile-pass"><h3>Your private pass</h3><p>Keep this pass somewhere private. Anyone with it can open your workshop on another device.</p>
+        <button class="secondary" @click="showPass" :aria-expanded="passShown">{{ passShown?'Hide private pass':'Show private pass' }}</button>
+        <template v-if="passShown"><code class="pass-text">{{ pupil.code }}</code>
+          <button type="button" class="text-btn" @click="copyPass"><i-glyph name="bookmark"/>Copy pass</button>
+          <button v-if="!passKept" type="button" class="secondary" @click="passKept=true;passMessage='Pass kept. You can now switch pupils.'">I’ve saved my pass</button>
+          <figure v-if="transfer"><img :src="transfer.image" alt="Private pupil pass. Scan on your other device to open this profile." width="208" height="208"/><figcaption>Scan with the camera on your other device.</figcaption></figure>
+        </template>
+      </div>
+    </template>
+    <p v-if="passMessage" role="status">{{ passMessage }}</p>
+    <div v-if="forgetConfirm" class="worked">
+      <p v-if="remembered">Remove {{ pupil.name }} and their saved work from this browser? {{ cloudEnabled && syncPhase==='saved'?'Keep your private pass to reopen the online copy.':'Export a backup before removing this device’s copy.' }}</p>
+      <p v-else>Leave this visit and discard any work that has yet to save online?</p>
+      <div class="buttons"><button class="secondary" @click="backup">Export a backup</button><button class="primary" :disabled="leaving" @click="leaveProfile(remembered)">{{ remembered?'Remove from this device':'Leave this visit' }}</button><button class="secondary" @click="forgetConfirm=false">Keep working</button></div>
+    </div>
+    <div v-else class="buttons"><button class="secondary" :disabled="leaving" @click="leaveProfile()">Switch pupil</button><button v-if="remembered" class="text-btn" @click="forgetConfirm=true">Forget on this device</button></div>
+  </template>
   <template v-if="modal==='settings'"><p>Choose what feels comfortable. Changes apply straight away.</p>
     <div class="setting" v-for="s in switches"><div><b>{{ s.name }}</b><small>{{ s.description }}</small></div><button class="switch" role="switch" :aria-label="s.name" :aria-checked="state.settings[s.key]" @click="toggle(s.key)"><span></span></button></div>
     <div class="setting"><div><label for="pace">Practice length</label><small>Questions per new practice session</small></div><select id="pace" :value="state.settings.pace" @change="setPace"><option v-for="n in paceOptions" :value="n">{{ n }}</option></select></div>
     <button class="secondary" @click="closeModal">Done</button>
   </template>
   <template v-if="modal==='pin'"><p>Choose the illustration shown beside Settings.</p><div class="pin-grid"><button v-for="u in units" :aria-pressed="state.settings.pin===u.id" :class="'colour-'+u.id" @click="setPin(u.id)"><img :src="image('unit-'+u.id)" alt="">{{ labels[u.id].pin }}</button></div><button class="secondary" @click="closeModal">Done</button></template>
-  <template v-if="modal==='backup'"><p>Progress and settings are saved in this browser. Export a copy before clearing browser data or moving to another device.</p><div class="buttons"><button class="primary" @click="backup"><i-glyph name="download"/>Export progress</button><button class="secondary" @click="$refs.file.click()">Import backup</button></div><input type="file" accept=".json,application/json" ref="file" class="sr" tabindex="-1" @change="readBackup"><p v-if="importMessage" role="status">{{ importMessage }}</p>
-    <div v-if="pendingImport" class="worked"><p>Replace the current progress and settings with this backup? You can export this device’s progress first.</p><div class="buttons"><button class="primary" @click="applyBackup">Restore backup</button><button class="secondary" @click="cancelImport">Cancel</button></div></div></template>
+  <template v-if="modal==='backup'"><p>Export {{ pupil.name }}’s progress and settings as a file. Import a saved file to restore work to this pupil.</p><div class="buttons"><button class="primary" @click="backup"><i-glyph name="download"/>Export progress</button><button class="secondary" @click="$refs.file.click()">Import backup</button></div><input type="file" accept=".json,application/json" ref="file" class="sr" tabindex="-1" @change="readBackup"><p v-if="importMessage" role="status">{{ importMessage }}</p>
+    <div v-if="pendingImport" class="worked"><p>Replace {{ pupil.name }}’s progress and settings with this backup? You can export the current copy first.</p><div class="buttons"><button class="primary" @click="applyBackup">Restore backup</button><button class="secondary" @click="cancelImport">Cancel</button></div></div></template>
   <template v-if="modal==='replace'"><p>A session is paused at question {{ session.index+1 }} of {{ session.items.length }}. Starting another session replaces that question. Completed work stays in your journal.</p><div class="buttons"><button class="primary" @click="resumeExisting">Resume saved session</button><button class="secondary" @click="startPending">Start new session</button></div></template>
 </dialog>

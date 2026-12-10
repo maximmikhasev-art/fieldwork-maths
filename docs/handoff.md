@@ -2,13 +2,21 @@
 
 ## Run the release
 
-Unzip the handoff and open the built `index.html` in a current browser. A learner can use the activities, models and settings offline. No installation is needed for this route. For a shared classroom link, publish the same HTML file at a stable HTTPS address. Each learner’s browser keeps its own progress.
+Open the production address in Safari on an iPad or a current desktop browser. A named pupil profile keeps its session, settings, skill evidence, project milestones and achievements together. For offline activities, unzip the release and open its built `index.html`. A pupil can use the maths without installing software.
 
-The client owns the repository **maximmikhasev-art/fieldwork-maths**. GitHub Pages is configured to publish the root of the **main** branch. Use the production address below for the signed-out acceptance check and after each release. Cloudflare Free is an optional alternative. [Client source repository](https://github.com/maximmikhasev-art/fieldwork-maths) · [https://maximmikhasev-art.github.io/fieldwork-maths/](https://maximmikhasev-art.github.io/fieldwork-maths/)
+The client’s repository **maximmikhasev-art/fieldwork-maths** publishes the root of **main** to GitHub Pages. The static front end stores each remembered pupil separately on the device. Cross-device access uses the configured online save service. The pupil dashboard identifies whether the current save is available online or only on this device. [Client source repository](https://github.com/maximmikhasev-art/fieldwork-maths) · [Open the production site](https://maximmikhasev-art.github.io/fieldwork-maths/)
+
+## Pupil profiles on iPads and computers
+
+1. On the first device, open the maths site and create a profile using a first name or nickname. If this browser holds progress from an earlier version, the pupil it belongs to can choose to attach it. On a shared iPad, check whose work it is first.
+2. Retain the profile on a trusted device to return by tapping the pupil’s name. Anyone with access to that browser can select remembered profiles. When online saving is configured, untick **Remember me on this device** on a borrowed or shared school iPad. Keep the pass so the pupil can return.
+3. The pupil’s dashboard opens their unfinished work and shows engineering projects, earned stages and learning achievements. Pupils keep their stage when they switch projects or take a break.
+4. Before moving to another device, confirm the dashboard reports an online save. Choose **My profile → Show private pass**. Scan the QR image with the second device’s camera, or copy the pass and enter it on the second device under **I have a private pass** or **Use a private pass**. A scan opens the private-pass form. Confirm **Open my profile**. Keep the pass with the family or teacher. Remember it there only if the device is trusted.
+5. Keep an exported progress file as an independent backup. A remembered device can show the pupil’s pass again. If all remembered copies and the pass are lost, a first name alone cannot recover a cloud save. People who have the pass can open and change that pupil’s record.
 
 ## Build from source
 
-Use Node.js 20 or newer with npm. From the folder containing `package.json`, run the following commands.
+Use Node.js 22.13 or newer with npm to run the full suite, including the Worker’s SQLite checks. The static frontend also builds on Node.js 20. From the folder containing `package.json`, run the following commands.
 
 ```sh
 npm test
@@ -26,6 +34,9 @@ The build reads local files and writes the distributable `index.html` at the pro
 | `src/project-art.js` and `src/project-art.css` | Stage-specific SVG illustrations and their motion styling |
 | `src/place-support.js` and `src/place-support.css` | Place-value representation and its styles |
 | `src/models.js` | Interactive mathematical models, accessible descriptions and control bounds |
+| `src/profiles.js` | Named pupil registry, device storage isolation and transfer of an earlier anonymous save |
+| `src/pupil-ui.js` and `src/pupil-ui.css` | Profile selection, pupil dashboard and awards |
+| `src/cloud.js`, `src/cloud-config.js` and `backend/` | Private pass, encrypted saves, frontend endpoint and Worker/D1 service |
 | `src/engine.js` | Answer validation, adaptive practice, progress records, session checkpoints and save handling |
 | `public/` | Reusable source artwork, fonts, vendored code and accompanying notices |
 | `scripts/build.mjs` | Bundles the release as one HTML file |
@@ -36,7 +47,7 @@ For a predictable local web address during editing, run `python3 -m http.server 
 
 ## The client-owned GitHub Pages site
 
-Use an adult client or school administrator as repository owner. GitHub’s account rules require an account holder to be at least 13, or older where local minimum ages apply. Fieldwork Maths does not require a learner login. GitHub Pages serves static files from a public repository on GitHub Free. The free account does not require payment details. Static delivery avoids an application server that could sleep between student visits. Use the included `github.io` address to avoid domain registration charges. GitHub publishes usage limits and acceptable-use conditions, including restrictions on commercial SaaS and sites primarily facilitating commercial transactions. This configuration assumes a publicly accessible educational resource. The provider controls site availability and the terms of its free plan. [GitHub Free and Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) · [GitHub payment terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service)
+Use an adult client or school administrator as repository owner. GitHub’s account rules require an account holder to be at least 13, or older where local minimum ages apply. Pupils use their maths profile without creating a GitHub account. GitHub Pages serves static files from a public repository on GitHub Free. The free account does not require payment details. Static delivery avoids an application server that could sleep between student visits. Use the included `github.io` address to avoid domain registration charges. GitHub publishes usage limits and acceptable-use conditions, including restrictions on commercial SaaS and sites primarily facilitating commercial transactions. This configuration assumes a publicly accessible educational resource. The provider controls site availability and the terms of its free plan. [GitHub Free and Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) · [GitHub payment terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service)
 
 1. Clone the client repository into a new folder and inspect the release. The clone’s default remote, `origin`, points to the client’s account. Reading the public source is open. Pushing revisions requires the owner’s or an authorised maintainer’s GitHub credentials.
 
@@ -55,11 +66,33 @@ If an existing repository is transferred later, its owner can open **Settings �
 
 **Another Git-backed static host.** Push the same source to a client-owned Git repository. Configure a static publishing branch with only the built `index.html` at its root, or have the provider run `npm run build` and copy the generated file to its configured serving directory. If the school already has an HTTPS web server, its administrator can copy just `index.html` to a directory such as `/maths/`. Check the actual URL and repeat the signed-out verification before redirecting learners.
 
+## Connect the online pupil save service
+
+The client’s Worker and its D1 database are both named **fieldwork-pupil-progress**. The production frontend points to this Worker. For a dashboard update, open the existing Worker under **Workers & Pages**, choose **Edit code**, replace its module with `backend/worker.js` and deploy. Under **Bindings**, keep **DB** pointed to the existing D1 database. The module can initialise its tables on the first authorised request. Changing the binding to an empty database hides the earlier saves. The health route identifies the running service. [Production save service health](https://fieldwork-pupil-progress.maxim-mikhasev.workers.dev/health)
+
+GitHub Pages serves the app. A separate client-owned Cloudflare Worker and D1 database store online copies. The browser encrypts the pupil’s name and progress using keys derived from a random private pass. A pupil record holds an opaque lookup key, version, nonce and encrypted content. The service exposes one record per pass. A school administrator can inspect service usage, but a pupil name is insufficient to look up a record. The hosting providers can process connection metadata. The school or family controls who can use saved passes and exported files.
+
+1. For a new independent installation, sign in as the adult owner of a Cloudflare Free account. Open the deployment link below, select the destination account and review the generated project and **DB** binding. Deploy the Worker and provision D1. The project’s deploy command applies the supplied SQL migration. Save the public Worker origin displayed in the dashboard. [Deploy the supplied service](https://deploy.workers.cloudflare.com/?url=https://github.com/maximmikhasev-art/fieldwork-maths/tree/main/backend) · [Cloudflare deployment button](https://developers.cloudflare.com/workers/platform/deploy-buttons/)
+2. For a new installation from a local clone, run the commands below from the repository root. When updating the existing installation, use its existing D1 ID from **Storage & databases → D1** and skip the create command. For a new installation, paste its returned `database_id` into the **DB** entry in `backend/wrangler.jsonc`. Then run `npm run deploy` from `backend`. [D1 command reference](https://developers.cloudflare.com/d1/cli-commands/)
+
+   ```sh
+   cd backend
+   npm install
+   npx wrangler login
+   npx wrangler d1 create fieldwork-pupil-progress
+   ```
+
+3. In `backend/wrangler.jsonc`, **ALLOWED_ORIGINS** includes the production frontend origin `https://maximmikhasev-art.github.io`. For another trusted host, add its exact HTTPS origin and redeploy the Worker. Origins exclude the URL path. Keep wildcard origins disabled. Opening the Worker origin with `/health` appended should return the service name and protocol version.
+4. In `src/cloud-config.js`, set **CLOUD_ENDPOINT** to the verified Worker origin without `/health` or `/v1/profile`. Set **CLOUD_SITE_ORIGIN** to the chosen HTTPS frontend origin. The bundled QR codes link to the client’s official game. An independently hosted copy can use the typed private pass, or update the trusted URL in `src/pupil-transfer.js` when changing owner and origin. Build the app from the repository root and publish the generated `index.html` to GitHub Pages. An empty endpoint runs device-only profiles and displays that limitation.
+5. Use two independent browser profiles for acceptance. Create a test pupil in the first, save a draft answer, wait for **Saved online and ready on your other devices**, and copy the private pass. Link the second browser with the pass and verify the same question, draft, rewards and settings. Create a second pupil on a remembered device and confirm the two records remain separate.
+
+Keep the Worker and D1 database under the same adult-owned Free account for future releases. Preserve the database binding and its contents when updating the Worker. Workers Free and D1 Free have usage limits. At the published D1 limits, the account receives five million rows read and 100,000 rows written per day, with 5 GB of included storage. Above a Free daily limit, online calls can fail until the allowance resets. The application shows the save state and retains a remembered pupil’s pending work locally. The service also limits new record creation to 500 per UTC day across the installation. [D1 pricing and limits](https://developers.cloudflare.com/d1/platform/pricing/) · [Workers Free pricing](https://developers.cloudflare.com/workers/platform/pricing/)
+
 ## Cloudflare Free as an optional host
 
-Cloudflare’s privacy policy explicitly describes visitors to a customer’s applications and websites as end users. An adult client or authorised school administrator controls the hosting account and its policies. Pupils visit the published address and use the maths app without a Cloudflare account. The app keeps answers and progress in the browser. The host can still process network information, including IP addresses, when delivering a page. [Cloudflare privacy policy, sections 1–2](https://www.cloudflare.com/privacypolicy/)
+Cloudflare’s privacy policy explicitly describes visitors to a customer’s applications and websites as end users. An adult client or authorised school administrator controls the hosting account and its policies. Pupils visit the published address and use the maths app without a Cloudflare account. Pupils using the linked online save service send encrypted copies of their progress to the client’s Worker. The host can still process network information, including IP addresses, when delivering a page. [Cloudflare privacy policy, sections 1–2](https://www.cloudflare.com/privacypolicy/)
 
-Cloudflare offers its Free developer plan without a credit card. Pages Direct Upload serves the prebuilt HTML as a static asset. Requests for static assets are free and unlimited under current pricing. The application uses no Pages Functions, database, background jobs or application process that could sleep when idle. Use the free provider subdomain and keep paid services disabled. Platform limits and the provider’s terms still apply. [Free plan](https://www.cloudflare.com/products/workers/) · [Static asset pricing](https://developers.cloudflare.com/pages/functions/pricing/) · [Pages limits](https://developers.cloudflare.com/pages/platform/limits/)
+Cloudflare offers its Free developer plan without a credit card. Pages Direct Upload serves the prebuilt HTML as a static asset. Requests for static assets are free and unlimited under current pricing. Direct Upload publishes the front end. Linked pupil profiles use a separate Worker and D1 database. Use the free provider subdomain and keep paid services disabled. Platform limits and the provider’s terms still apply. [Free plan](https://www.cloudflare.com/products/workers/) · [Static asset pricing](https://developers.cloudflare.com/pages/functions/pricing/) · [Pages limits](https://developers.cloudflare.com/pages/platform/limits/)
 
 1. Keep the source and its Git history in the client’s custody. In a new local folder named `publish`, put only the built `index.html`. If using a separately downloaded copy with a longer filename, rename that copy to `index.html`.
 2. Sign in to the client’s Cloudflare Free account. Open **Workers & Pages → Create application** and select the **Pages** direct-upload option, labelled **Get started → Drag and drop your files**. Choose a project name available in that account.
@@ -107,11 +140,12 @@ Progress belongs to the selected project, so work from two units can contribute 
 
 ## Progress and recovery
 
-The app runs its calculations in the learner’s browser. The browser save holds the current session, skill evidence and settings. An automatic previous-save copy in the same browser provides a recovery path for a damaged current record. It shares the same storage and can disappear with it. On a shared device, give each pupil a separate browser profile, or export and import the appropriate pupil’s file when changing learners.
+Each remembered pupil has a local save and a previous-save copy. Clearing site data or resetting an iPad can remove both. Private browsing may discard them when the browser closes. A direct-file copy can use different storage even on the same device. The private pass works on another device once the pupil has an online save. An individual JSON export is a second recovery route. [Browser storage behaviour](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)
 
-1. Use the platform’s progress export control to download a JSON copy. Keep it with the learner or family. Browser records cannot provide an off-device backup.
-2. Before a device, browser profile or hosting-address change, export from the old location while it is still accessible. Private browsing, clearing site data, school device resets and some browser settings can remove the local record. Directly opening a file is suitable for offline use, although storage behaviour for `file:` URLs varies by browser and can also change if the file moves. [Browser storage behaviour](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)
-3. In the target browser, first export any progress already there that you want to keep. Use the import control to load the learner’s JSON and confirm the displayed skills and settings. An imported profile replaces the active record. Each learner should have a separate named backup.
+1. To export, open the active pupil’s **Progress & backup** and download the JSON. The backup contains the pupil’s learning record. Keep it in a private family or school location. A public repository is unsuitable.
+2. To restore, select or create the intended pupil, export any work you wish to keep, and use the import control. Confirm the replacement and check the session, settings and project stages. The import affects the selected pupil.
+3. If a pupil works without a connection, keep the original tab and device available until the dashboard confirms an online save. Use one device at a time for the same pupil. If two devices changed the same save, keep a JSON copy before choosing which version to continue.
+4. If the app reports that storage is unavailable, export the active pupil’s work before closing the page. A local previous-save copy supports recovery from a damaged record in that pupil’s browser.
 
 ## Revise and roll back
 

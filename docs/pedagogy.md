@@ -54,6 +54,8 @@ Sailer and Homner’s meta-analysis found small average benefits of educational 
 
 ## Reading progress
 
+On the pupil dashboard, return to the unfinished task or choose an engineering project. The earned stage collection gives a concrete starting point after a break. For example, a pupil can reopen their supercar blueprint, see how many more correct tasks unlock a wind-tunnel test, then return to the saved question. On a shared iPad, help the pupil check their selected name before they start.
+
 A project credit records a correct answer submitted by the learner in practice or a field challenge. Correct retries and answers after a hint earn the same credit. Opening a worked solution alone gives a supported completion and allows the pupil to continue. A task can earn at most one credit. After all four stages, the pupil can keep practising and the solved-task total continues to grow.
 
 Practice begins with three questions. Mixed practice prioritises skills with fewer independent answers and revisits a skill after support when another question remains. Hints, worked solutions and retries following a mathematical error count as supported work. Two independently correct answers secure a skill in the journal. To check retention, revisit that idea on another day with a fresh example and ask the pupil to explain their answer.
