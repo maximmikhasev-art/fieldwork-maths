@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Brass telescope on a tripod"><g stroke-linejoin="round" stroke-linecap="round">
+<path d="M55 67 L61 68 L43 106 Q42 108 39 108 L37 107 Z" fill="#aa9265" stroke="#304e42" stroke-width="1.65" />
+<path d="M62 67 L66 66 L86 105 Q86 108 83 107 L81 106 Z" fill="#a18d62" stroke="#304e42" stroke-width="1.65" />
+<path d="M60 68 L64 67 L62 100 L59 102 Z" fill="#d3b079" stroke="#304e42" stroke-width="1.4" />
+<path d="M45 94 L77 91 77.6 93 44 96 Z" fill="#8b9b80" stroke="#304e42" stroke-width="1.1" />
+<path d="M51 54 L54 61 Q59 64 65 60 L70 51 74 49 70 62 Q67 68 61 69 Q55 69 50 63 L47 56 Z" fill="#88a28c" stroke="#304e42" stroke-width="1.65" />
+<ellipse cx="61" cy="66" rx="4.4" ry="4" fill="#c7af76" stroke="#304e42" stroke-width="1.25" />
+<ellipse cx="61" cy="66" rx="1.4" ry="1.4" fill="#304e42" stroke="#304e42" stroke-width="0.5" />
+<g transform="rotate(-24 60 51)">
+<path d="M14 46 H34 L40 56 H14 Z" fill="#a4b5a0" stroke="#304e42" stroke-width="1.5" />
+<path d="M24 43 L48 42 L50 57 L25 58 Z" fill="#c6aa70" stroke="#304e42" stroke-width="1.5" />
+<path d="M39 42 L77 40 L81 58 L39 59 Z" fill="#90a795" stroke="#304e42" stroke-width="1.65" />
+<path d="M66 39 L95 37 L99 59 L67 60 Z" fill="#c6ab70" stroke="#304e42" stroke-width="1.65" />
+<path d="M92 37 Q96 33 102 35 L106 58 Q102 64 96 62 Z" fill="#879c86" stroke="#304e42" stroke-width="1.7" />
+<ellipse cx="102" cy="47.2" rx="4" ry="12.4" fill="#adbcac" stroke="#304e42" stroke-width="1.35" />
+<path d="M101.1 37.8 q-2.3 5.2 .2 12" fill="none" stroke="#eff0d8" stroke-width="1.3" />
+<path d="M11 44 Q13 42 17 44 L18 56 Q15 59 11 57 Z" fill="#627e70" stroke="#304e42" stroke-width="1.45" />
+<path d="M24 44 q2.8 -1.4 4 -.1 l1.2 13 q-2.4 2.1 -4.3 1.1 Z" fill="#d6bb80" stroke="#304e42" stroke-width="1.1" />
+<path d="M37.5 42 q2.8 -1.4 4 -.1 l1.2 16 q-2.4 2.1 -4.3 1.1 Z" fill="#d6bb80" stroke="#304e42" stroke-width="1.1" />
+<path d="M66 39.8 q2.8 -1.4 4 -.1 l1.2 20 q-2.4 2.1 -4.3 1.1 Z" fill="#d6bb80" stroke="#304e42" stroke-width="1.1" />
+<path d="M92 37.5 q2.8 -1.4 4 -.1 l1.2 24 q-2.4 2.1 -4.3 1.1 Z" fill="#d6bb80" stroke="#304e42" stroke-width="1.1" />
+<path d="M42.00 44.00L63.00 43.00" fill="none" stroke="#ece4c4" stroke-width="0.85" />
+<path d="M72.00 41.00L89.00 40.00" fill="none" stroke="#ece4c4" stroke-width="0.85" />
+<path d="M28.00 46.00L35.00 45.00" fill="none" stroke="#ece4c4" stroke-width="0.85" />
+<path d="M42.00 55.00L63.00 54.00" fill="none" stroke="#68836f" stroke-width="0.62" />
+<path d="M42.00 56.00L63.00 55.00" fill="none" stroke="#68836f" stroke-width="0.62" />
+<path d="M42.00 57.00L63.00 56.00" fill="none" stroke="#68836f" stroke-width="0.62" />
+</g></g></svg>

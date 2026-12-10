@@ -1,0 +1,136 @@
+.math-lab {
+  --ml-paper: #fffdf6;
+  --ml-board: #f4f4e9;
+  --ml-ink: #203c32;
+  --ml-green: #286347;
+  --ml-soft: #d4e6ce;
+  --ml-gold: #9b551b;
+  --ml-sand: #f7d99a;
+  --ml-line: #c7d1bf;
+  min-width: 0;
+  color: var(--ml-ink);
+}
+.math-lab .ml-heading {
+  margin: 0 0 .4rem;
+  line-height: 1.25;
+  font-size: 1.25rem;
+}
+.math-lab .ml-instruction, .math-lab .ml-detail {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.ml-board {
+  display: grid;
+  place-items: center;
+  margin: .9rem 0;
+  border: 1px solid var(--ml-line);
+  border-radius: .85rem;
+  background: var(--ml-board);
+  overflow: hidden;
+}
+.ml-board svg {
+  display: block;
+  width: 100%;
+  max-width: 38rem;
+  height: auto;
+  max-height: 17rem;
+}
+.ml-board[data-ml-plot] svg { cursor: crosshair; }
+.ml-board text { fill: var(--ml-ink); font-family: inherit; }
+.ml-label { font-size: 15px; font-weight: 650; }
+.ml-axis-number { font-size: 11px; paint-order: stroke; stroke: var(--ml-board); stroke-width: 2.5; }
+.ml-value { font-size: 19px; font-weight: 750; }
+.ml-axis, .ml-tray, .ml-grid, .ml-path, .ml-guide, .ml-route-x,
+.ml-route-y, .ml-altitude, .ml-reference, .ml-right-angle { fill: none; }
+.ml-axis { stroke: var(--ml-ink); stroke-width: 1.8; }
+.ml-grid { stroke: var(--ml-line); stroke-width: 1; }
+.ml-tray { stroke: var(--ml-ink); stroke-width: 4; stroke-linecap: round; }
+.ml-guide, .ml-reference { stroke: var(--ml-ink); stroke-dasharray: 5 4; stroke-width: 1.5; }
+.ml-path, .ml-route-x { stroke: var(--ml-green); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.ml-route-y, .ml-altitude, .ml-right-angle { stroke: var(--ml-gold); stroke-width: 2.5; }
+.ml-route-y, .ml-altitude { stroke-dasharray: 4 3; }
+.ml-point, .ml-counter, .ml-fulcrum, .ml-x-tile { fill: var(--ml-green); stroke: var(--ml-ink); stroke-width: 1.4; }
+.ml-open-point, .ml-empty { fill: var(--ml-paper); stroke: var(--ml-green); stroke-width: 2.5; }
+.ml-empty { stroke-dasharray: 2.5 2.5; stroke-width: 1.4; }
+.ml-remainder, .ml-one-tile { fill: var(--ml-sand); stroke: var(--ml-gold); stroke-width: 1.5; }
+.ml-board .ml-tile-letter { fill: #fff; font-size: 16px; font-weight: 700; }
+.ml-tile-one { font-size: 14px; font-weight: 700; }
+.ml-shape { fill: var(--ml-soft); fill-opacity: .66; stroke: var(--ml-green); stroke-width: 2.5; }
+.ml-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .65rem 1rem; }
+.ml-control, .ml-control label { display: grid; gap: .28rem; margin: 0; min-width: 0; }
+.ml-control-title { color: var(--ml-ink); font-size: .875rem; font-weight: 650; }
+.ml-stepper { display: inline-flex; border: 1px solid var(--ml-green); border-radius: .5rem; background: var(--ml-paper); align-items: stretch; }
+.math-lab .ml-stepper button,
+.math-lab .ml-action,
+.math-lab select {
+  box-sizing: border-box;
+  appearance: auto;
+  min-height: 2.75rem;
+  margin: 0;
+  border: 1px solid var(--ml-green);
+  border-radius: .5rem;
+  background-color: var(--ml-paper);
+  color: var(--ml-ink);
+  font: inherit;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.math-lab .ml-action { padding: .5rem .7rem; font-size: .94rem; font-weight: 650; }
+.math-lab select {
+  appearance: none;
+  padding: .45rem 2.3rem .45rem .7rem;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ml-green) 50%),
+    linear-gradient(135deg, var(--ml-green) 50%, transparent 50%);
+  background-position: calc(100% - 1rem) 51%, calc(100% - .7rem) 51%;
+  background-size: .3rem .3rem;
+  background-repeat: no-repeat;
+}
+.math-lab .ml-stepper button {
+  min-width: 2.75rem;
+  min-height: 2.65rem;
+  padding: 0 .35rem;
+  border: 0;
+  background-color: transparent;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.ml-current { display: inline-grid; min-width: 2.1rem; place-items: center; padding: 0 .15rem; font-variant-numeric: tabular-nums; }
+.math-lab button[aria-disabled="true"] { opacity: .5; cursor: default; }
+.math-lab button:not([aria-disabled="true"]):hover { background-color: var(--ml-soft); }
+.math-lab button:focus-visible, .math-lab select:focus-visible { outline: 3px solid var(--ml-gold); outline-offset: 3px; }
+.ml-reading { margin-top: 1rem; padding: .3rem 0 .3rem .85rem; border-left: 3px solid var(--ml-green); color: var(--ml-ink); }
+.ml-result { display: block; font-size: 1.07rem; margin-bottom: .2rem; }
+:is([data-contrast="high"], [data-contrast="on"], [data-contrast="true"], .high-contrast, .contrast-high) .math-lab {
+  --ml-paper: #fff;
+  --ml-board: #fff;
+  --ml-ink: #0a0a0a;
+  --ml-green: #173f30;
+  --ml-soft: #d9e4dc;
+  --ml-gold: #592e00;
+  --ml-sand: #ffe09d;
+  --ml-line: #70756d;
+  background: var(--ml-paper);
+}
+@media (forced-colors: active) {
+  .math-lab {
+    --ml-paper: Canvas;
+    --ml-board: Canvas;
+    --ml-ink: CanvasText;
+    --ml-green: CanvasText;
+    --ml-soft: Canvas;
+    --ml-gold: CanvasText;
+    --ml-sand: Canvas;
+    --ml-line: GrayText;
+  }
+  .ml-board { forced-color-adjust: none; }
+  .ml-board .ml-tile-letter { fill: Canvas; }
+  .math-lab select { appearance: auto; background-image: none; }
+}
+@media (max-width: 30rem) {
+  .ml-controls { gap: .5rem .65rem; }
+  .ml-current { min-width: 1.5rem; }
+  .math-lab .ml-action { font-size: .875rem; }
+}
+.ml-middle { fill: var(--ml-sand); stroke: var(--ml-gold); stroke-width: 2.5; }
+.ml-letter { font-size: 13px; font-weight: 700; paint-order: stroke; stroke: var(--ml-board); stroke-width: 3; }

@@ -1,0 +1,78 @@
+<a class="skip" href="#main" @click.prevent="focusMain">Skip to main content</a>
+<header class="topbar">
+  <div class="topin"><a class="brand" href="#/atlas" aria-label="Fieldwork Maths home"><span class="brandmark"><i-glyph name="rose"/></span><span>Fieldwork <i>Maths</i></span></a>
+  <nav aria-label="Main navigation"><a href="#/atlas" :class="{active:page!=='journal'}" :aria-current="page==='atlas'?'page':null"><i-glyph name="atlas"/>Learning atlas</a><a href="#/journal" :class="{active:page==='journal'}" :aria-current="page==='journal'?'page':null"><i-glyph name="journal"/>Field journal</a></nav>
+  <div class="top-actions"><button class="settings-btn" @click="openModal('settings')"><i-glyph name="settings"/><span>Settings</span></button><button class="pin" title="Choose your field pin" aria-label="Choose your field pin" @click="openModal('pin')"><img :src="image('unit-'+state.settings.pin)" alt=""></button></div></div>
+</header>
+<main id="main" tabindex="-1" :class="{reading:page==='session'}">
+  <div v-if="warning" class="alert" role="status">{{ warning }} <button @click="backup">Export progress</button></div>
+  <template v-if="page==='atlas'">
+    <section class="hero">
+      <img class="map-art" alt="" :src="image('field-map')">
+      <div class="hero-content"><div class="overline"><span class="line-swatch"></span> YEAR 7 MATHEMATICS</div>
+      <h1>Your learning atlas<span>.</span></h1>
+      <p>Explore six maths units, experiment with interactive models and practise at your own pace.</p>
+      <button class="primary" @click="primaryAction"><i-glyph :name="unfinished?'bookmark':'compass'"/>{{ unfinished ? 'Resume session' : startedCount ? 'Continue exploring' : 'Start exploring' }}</button></div>
+      <span class="hero-compass" aria-hidden="true">N<i-glyph name="needle"/></span>
+    </section>
+    <section class="pathway" aria-labelledby="path-title"><header class="section-heading"><div><div class="overline"><i-glyph name="route"/> THE CURRICULUM</div><h2 id="path-title">Unit pathways</h2></div><div class="filter"><i-glyph name="filter"/><select aria-label="Filter units" v-model="filter"><option>All units</option><option>Not started</option><option>In progress</option><option>Completed</option></select><i-glyph name="down"/></div></header>
+      <div class="unit-grid"><a v-for="u in filteredUnits" :key="u.id" :href="'#/unit/'+u.id+'/explore'" :class="['unit-card','colour-'+u.id]">
+        <div class="card-top"><span class="unit-num">UNIT {{ pad(u.id) }}</span><span class="status" v-if="status(u)!=='Not started'">{{ status(u) }}</span></div>
+        <div class="card-middle"><div class="specimen"><img :src="image('unit-'+u.id)" alt=""></div><h3>{{ labels[u.id].name }}</h3></div>
+        <p>{{ labels[u.id].desc }}</p>
+        <div class="card-end"><span><i-glyph name="layers"/>{{ u.skills.length }} skills</span><span class="open-unit"><i-glyph name="book"/>Open unit</span></div>
+      </a></div>
+      <div v-if="!filteredUnits.length" class="empty"><h3>No {{ filter.toLowerCase() }} units yet.</h3><button class="secondary" @click="filter='All units'">Show all units</button></div>
+    </section>
+  </template>
+  <template v-if="page==='unit' && unit">
+    <a class="crumb" href="#/atlas"><i-glyph name="back"/>Learning atlas</a>
+    <header class="unit-head" :class="'colour-'+unit.id"><div><div class="overline">UNIT {{ pad(unit.id) }} <span> / </span> YEAR 7</div><h1>{{ labels[unit.id].name }}</h1><p>{{ unit.description }}</p></div><div class="specimen large"><img :src="image('unit-'+unit.id)" alt=""></div></header>
+    <nav class="stages" aria-label="Unit activities"><a v-for="(name,key) in modes" :href="'#/unit/'+unit.id+'/'+key" :aria-current="stage===key?'page':null" :class="{chosen:stage===key}"><i-glyph :name="stageIcons[key]"/>{{ name }}</a></nav>
+    <div v-if="stage==='explore'" class="unit-layout">
+      <section class="panel lab-panel"><div class="overline"><i-glyph name="compass"/> INTERACTIVE MODEL</div><model-lab :key="unit.id+'-'+modelKey" :unit="unit" :initial="state.models[unit.id]" @change="saveModel"/>
+      <div class="lab-bottom"><button class="secondary" @click="recordExploration"><i-glyph :name="progress(unit).explored?'check':'bookmark'"/>{{ progress(unit).explored?'Exploration recorded':'Record exploration' }}</button><a :href="'#/unit/'+unit.id+'/practice'">Guided practice</a></div></section>
+      <section class="panel skill-list"><div class="overline">FIELD NOTES</div><h2>Skills in this unit</h2><p>Open a skill for an explanation and a worked example.</p><details v-for="(sk,i) in unit.skills" :key="sk.name"><summary>{{ sk.name }}</summary><p>{{ sk.explore }}</p><div class="worked"><b>Worked example</b><p>{{ sk.worked }}</p></div><button class="text-btn" @click="begin('practice',i)">Practise this skill</button></details></section>
+    </div>
+    <section v-else-if="stage==='practice'" class="panel prep"><div class="overline"><i-glyph name="layers"/> GUIDED FLUENCY</div><h2>Guided practice</h2><p>Work through {{ state.settings.pace }} {{ state.settings.pace===1?'question':'questions' }}, one at a time. Mixed practice revisits skills that need another example. Hints and worked solutions are available throughout.</p>
+      <label for="skill">Practice focus</label><select id="skill" v-model="selectedSkill"><option :value="null">Mixed practice</option><option v-for="(sk,i) in unit.skills" :value="i">{{ sk.name }}</option></select><div class="buttons"><button class="primary" @click="begin('practice',selectedSkill)"><i-glyph name="pencil"/>Start practice</button><button v-if="sameSession('practice')" class="secondary" @click="go('session')">Resume saved practice</button></div></section>
+    <section v-else class="panel prep"><div class="overline"><i-glyph name="flag"/> FIELD CHALLENGE</div><h2>{{ unit.challenge(1).title }}</h2><p>Use this unit’s maths in a {{ unit.challenge(1).steps.length }}-step field task. Each step has its own question and worked solution. You can pause between steps.</p><div class="buttons"><button class="primary" @click="begin('challenge')"><i-glyph name="flag"/>Start challenge</button><button v-if="sameSession('challenge')" class="secondary" @click="go('session')">Resume saved challenge</button></div></section>
+  </template>
+  <template v-if="page==='session' && sessionUnit && session">
+    <div class="session-nav"><a class="crumb" :href="'#/unit/'+sessionUnit.id+'/'+session.mode"><i-glyph name="back"/>{{ labels[sessionUnit.id].name }}</a><button v-if="!session.done" class="secondary compact" @click="pause"><i-glyph name="pause"/>Pause session</button></div>
+    <section v-if="!session.done && question" class="panel lesson">
+      <div class="lesson-top"><span class="overline">{{ session.mode==='challenge'?'FIELD CHALLENGE':'GUIDED PRACTICE' }} · UNIT {{ pad(sessionUnit.id) }}</span><span>{{ session.index+1 }} of {{ session.items.length }}</span></div>
+      <div class="meter"><span :style="{width:((session.index+(session.solved?1:0))/session.items.length*100)+'%'}"></span></div>
+      <h1 class="lesson-title" tabindex="-1" ref="questionTitle">{{ session.mode==='challenge'?sessionUnit.challenge(session.seed).title:sessionUnit.skills[session.items[session.index].skill].name }}</h1>
+      <p v-if="session.mode==='challenge'" class="context">{{ sessionUnit.challenge(session.seed).context }}</p>
+      <div v-if="session.mode==='challenge' && session.index>0" class="previous"><b>Earlier results</b><p v-for="q in sessionUnit.challenge(session.seed).steps.slice(0,session.index)">{{ q.solution }}</p></div>
+      <p class="problem">{{ question.prompt }}</p>
+      <form v-if="!session.solved" @submit.prevent="check"><label for="response">Your answer <span v-if="question.unitLabel">({{ question.unitLabel }})</span></label><div class="answer-row"><input id="response" ref="answerInput" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="120" :aria-describedby="message?'feedback format':'format'" :value="session.draft" @input="draft"><button class="primary" type="submit">Check answer</button></div><p id="format" class="input-help">{{ formatHelp }}</p></form>
+      <div aria-live="polite" aria-atomic="true"><div v-if="message || session.solved" id="feedback" class="feedback" :class="{success:session.solved}"><i-glyph :name="session.solved?'check':'compass'"/><div><b>{{ session.solved ? (revealed?'Worked solution':'Answer recorded') : 'Try this' }}</b><p>{{ session.solved ? question.solution : message }}</p></div></div>
+      <div v-if="hintOpen && !session.solved" class="worked"><b>Hint</b><p>{{ question.hint }}</p></div></div>
+      <div v-if="!session.solved" class="lesson-tools"><button class="text-btn" @click="hint"><i-glyph name="bulb"/>{{ hintOpen?'Hide hint':'Show hint' }}</button><button class="text-btn" @click="reveal"><i-glyph name="journal"/>Show worked solution</button></div>
+      <button v-else class="primary next" @click="next">{{ session.index+1===session.items.length?'Finish session':'Next question' }}</button>
+    </section>
+    <section v-else-if="session.done" class="panel complete"><div class="specimen large" :class="'colour-'+sessionUnit.id"><img :src="image('unit-'+sessionUnit.id)" alt=""></div><div class="overline">FIELD JOURNAL UPDATED</div><h1>Session complete.</h1><p>You finished {{ session.items.length }} {{ session.mode==='challenge'?'challenge steps':session.items.length===1?'practice question':'practice questions' }} in {{ labels[sessionUnit.id].name.toLowerCase() }}.</p><div class="buttons"><a class="primary" href="#/journal">View field journal</a><a class="secondary" :href="'#/unit/'+sessionUnit.id+'/practice'">Back to unit</a></div></section>
+  </template>
+  <template v-if="page==='journal'">
+    <header class="journal-head"><div><div class="overline"><i-glyph name="journal"/> YOUR PROGRESS</div><h1>Field journal<span>.</span></h1><p>Your explorations, practice and challenge records on this device.</p></div><button class="secondary" @click="openModal('backup')"><i-glyph name="save"/>Manage backup</button></header>
+    <div class="stats"><div><b>{{ exploredTotal }} <small>/ 6</small></b><span>Models explored</span></div><div><b>{{ secureTotal }} <small>/ {{ skillsTotal }}</small></b><span>Skills secured</span></div><div><b>{{ challengeTotal }} <small>/ 6</small></b><span>Challenges finished</span></div></div>
+    <div v-if="unfinished" class="resume-row"><span><b>Saved session</b> · {{ labels[session.unitId].name }}, question {{ session.index+1 }} of {{ session.items.length }}</span><button class="primary compact" @click="go('session')">Resume session</button></div>
+    <header class="section-heading"><div><div class="overline">YOUR COLLECTION</div><h2>Unit records</h2></div></header><p class="journal-guide">Secure a skill with two independent answers. Earn a unit pin by exploring its model, securing its skills and finishing its challenge. You can revisit every activity.</p>
+    <div class="records"><details v-for="u in units" class="record" :class="'colour-'+u.id"><summary><span class="specimen small"><img :src="image('unit-'+u.id)" alt=""></span><span class="record-title"><small>UNIT {{ pad(u.id) }}</small><b>{{ labels[u.id].name }}</b></span><span class="record-count">{{ progress(u).mastered }} / {{ u.skills.length }} skills</span><i-glyph name="down"/></summary><div class="record-body"><p>{{ progress(u).explored?'Model explored':'Model ready to explore' }} · {{ progress(u).challenge.independent + progress(u).challenge.assisted ? 'Challenge finished' : 'Challenge available' }}<span v-if="status(u)==='Completed'"> · Unit pin earned</span></p><ul><li v-for="(s,i) in u.skills"><span>{{ s.name }}</span><small>{{ progress(u).skills[i].independent }} independent · {{ progress(u).skills[i].assisted }} supported</small></li></ul><p>Challenge completions · {{ progress(u).challenge.independent }} independent · {{ progress(u).challenge.assisted }} supported</p><a class="secondary compact" :href="'#/unit/'+u.id+'/explore'">Open unit</a></div></details></div>
+  </template>
+</main>
+<footer><span><i-glyph name="rose"/>Fieldwork Maths</span><button class="text-btn" @click="openModal('backup')"><i-glyph name="save"/> Progress &amp; backup</button></footer>
+<dialog ref="dialog" @cancel="modal=''" @close="modal=''" @click="backdrop" aria-labelledby="modal-title">
+  <div class="dialog-top"><h2 id="modal-title">{{ modalTitles[modal] }}</h2><button class="icon-button" aria-label="Close dialog" @click="closeModal"><i-glyph name="close"/></button></div>
+  <template v-if="modal==='settings'"><p>Choose what feels comfortable. Changes apply straight away.</p>
+    <div class="setting" v-for="s in switches"><div><b>{{ s.name }}</b><small>{{ s.description }}</small></div><button class="switch" role="switch" :aria-label="s.name" :aria-checked="state.settings[s.key]" @click="toggle(s.key)"><span></span></button></div>
+    <div class="setting"><div><label for="pace">Practice length</label><small>Questions per new practice session</small></div><select id="pace" :value="state.settings.pace" @change="setPace"><option v-for="n in paceOptions" :value="n">{{ n }}</option></select></div>
+    <button class="secondary" @click="closeModal">Done</button>
+  </template>
+  <template v-if="modal==='pin'"><p>Choose the illustration shown beside Settings.</p><div class="pin-grid"><button v-for="u in units" :aria-pressed="state.settings.pin===u.id" :class="'colour-'+u.id" @click="setPin(u.id)"><img :src="image('unit-'+u.id)" alt="">{{ labels[u.id].pin }}</button></div><button class="secondary" @click="closeModal">Done</button></template>
+  <template v-if="modal==='backup'"><p>Progress and settings are saved in this browser. Export a copy before clearing browser data or moving to another device.</p><div class="buttons"><button class="primary" @click="backup"><i-glyph name="download"/>Export progress</button><button class="secondary" @click="$refs.file.click()">Import backup</button></div><input type="file" accept=".json,application/json" ref="file" class="sr" tabindex="-1" @change="readBackup"><p v-if="importMessage" role="status">{{ importMessage }}</p>
+    <div v-if="pendingImport" class="worked"><p>Replace the current progress and settings with this backup? You can export this device’s progress first.</p><div class="buttons"><button class="primary" @click="applyBackup">Restore backup</button><button class="secondary" @click="cancelImport">Cancel</button></div></div></template>
+  <template v-if="modal==='replace'"><p>A session is paused at question {{ session.index+1 }} of {{ session.items.length }}. Starting another session replaces that question. Completed work stays in your journal.</p><div class="buttons"><button class="primary" @click="resumeExisting">Resume saved session</button><button class="secondary" @click="startPending">Start new session</button></div></template>
+</dialog>
