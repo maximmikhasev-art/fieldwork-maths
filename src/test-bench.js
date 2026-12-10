@@ -87,26 +87,32 @@ export const testBench = {
     },
     marker() { return this.rig ? coordinates(this.rig, this.reading) : null; },
     referenceMarker() { return this.reference ? coordinates(this.rig, this.reference) : null; },
+    measuredLine() {
+      return this.lineTo(this.reading?.setting);
+    },
     chartLine() {
+      return this.lineTo(this.rig?.max);
+    },
+  },
+  methods: {
+    lineTo(end) {
       if (!this.rig) return '';
       const points = [];
-      for (let v = this.rig.min; v <= this.rig.max; v += this.rig.step) {
+      for (let v = this.rig.min; v <= end; v += this.rig.step) {
         const point = coordinates(this.rig, benchReading(this.projectId, v));
         points.push(point.x + ',' + point.y);
       }
       return points.join(' ');
     },
-  },
-  watch: {
-    projectId() { this.setting = undefined; this.referenceSetting = null; }
-  },
-  methods: {
     move(direction) {
       this.setting = benchReading(this.projectId, this.reading.setting + direction * this.rig.step).setting;
     },
   },
+  watch: {
+    projectId() { this.setting = undefined; this.referenceSetting = null; }
+  },
   template: `
-    <section v-if="rig" class="engineering-bench" :aria-label="rig.title">
+    <section v-if="rig" class="engineering-bench" :data-rig="projectId" :aria-label="rig.title">
       <h3>{{ rig.title }}</h3>
       <p class="bench-brief">{{ rig.description }}</p>
       <div class="bench-instruments">
@@ -135,7 +141,8 @@ export const testBench = {
             <text class="bench-tick" x="18" y="84" text-anchor="end">0</text>
             <text class="bench-tick" x="22" y="96" text-anchor="middle">{{ rig.min }}</text>
             <text class="bench-tick" x="298" y="96" text-anchor="middle">{{ rig.max }}</text>
-            <polyline class="bench-trace" :points="chartLine"/>
+            <polyline class="bench-scale-line" :points="chartLine"/>
+            <polyline class="bench-trace" :points="measuredLine"/>
             <path class="bench-guide" :d="'M'+marker.x+' 81V'+marker.y"/>
             <circle v-if="referenceMarker" class="bench-reference" :cx="referenceMarker.x" :cy="referenceMarker.y" r="7"/>
             <circle class="bench-cursor" :cx="marker.x" :cy="marker.y" r="4"/>

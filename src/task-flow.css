@@ -1,0 +1,10 @@
+.task-actions { margin-top: 20px; }
+.task-actions .next { margin-top: 0; }
+.set-checkpoint { margin: 0 0 10px; font-weight: 700; }
+.unlock .other-project { margin-inline-start: 16px; }
+.unlock h2:focus-visible { outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="on"] .task-content { animation: task-appear 160ms ease-out; }
+  [data-motion="on"] .lesson .meter span { transition: width 150ms ease-out; }
+}
+@keyframes task-appear { from { opacity: .78; } to { opacity: 1; } }

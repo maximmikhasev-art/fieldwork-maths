@@ -12,7 +12,7 @@ import { placeValueGuide } from './place-support.js';
 import { testBench } from './test-bench.js';
 import { getProjectId, setProjectId, projectCredits } from './engine.js';
 import { mountModel } from './models.js';
-import { loadProgress, saveProgress, exportProgress, importProgress, unitProgress, markExplored, startSession, currentQuestion, markHint, submitAnswer, revealSolution, nextQuestion } from './engine.js';
+import { loadProgress, saveProgress, exportProgress, importProgress, unitProgress, markExplored, startSession, currentQuestion, markHint, submitAnswer, revealSolution, nextQuestion, startNextPracticeSet } from './engine.js';
 
 const units = [...unitsA, ...unitsB];
 const labels = {
@@ -89,7 +89,12 @@ const learnerDesk = {
       if(unfinished.value && session.value.unitId===chosenUnit.id && currentBuild.value.id===project.id)return go('session');
       requestSession(chosenUnit,'practice',null,project.id);
     }
-    function continueProject(){ buildWith(currentBuild.value,sessionUnit.value||units[0]); }
+    // A saved practice set from an older release can still open on its summary.
+    function continueProject(){
+      if(!session.value?.done || !sessionUnit.value)return;
+      startNextPracticeSet(state,sessionUnit.value);
+      afterAdvance();
+    }
     function launchFeatured(){if(unfinished.value)return go('session');buildWith(currentBuild.value,sessionUnit.value||units[0]);}
     function status(u) {
       const p=progress(u);
@@ -107,6 +112,12 @@ const learnerDesk = {
     const stageIcons={explore:'compass',practice:'pencil',challenge:'flag'};
     const switches=[{key:'sound',name:'Answer sounds',description:'A short tone after a correct answer'},{key:'motion',name:'Gentle motion',description:'Short project animations and interface transitions'},{key:'contrast',name:'High contrast',description:'Darker text and stronger outlines'}];
     const modalTitles={transfer:'Open another pupil?',profile:'Pupil profile',settings:'Learning settings',pin:'Your field pin',backup:'Progress & backup',replace:'Choose a session'};
+    const lastInSet=computed(()=>session.value?.index+1===session.value?.items.length);
+    const nextLabel=computed(()=>{
+      if(session.value?.mode==='challenge')return lastInSet.value?'See challenge result':'Next step';
+      return lastInSet.value?'Start next practice set':'Next question';
+    });
+    const nextButton=ref(null),milestoneTitle=ref(null);
     const paceOptions=computed(()=>[...new Set([1,3,5,8,state.settings.pace])].sort((a,b)=>a-b));
     const formatHelp=computed(()=>question.value?.placeValue ? 'Enter the value as a decimal or fraction.' : ({number:'Enter a number. Use a minus sign for a negative value.',pair:'Enter the horizontal coordinate first, then the vertical coordinate. Example: (2, −3).',expression:'Use x for the variable. You can type x^2 for x².',text:'Type your answer in the format requested.'})[question.value?.kind||'number']);
     const report=(phase,text)=>{syncPhase.value=phase;syncLabel.value=text;};
@@ -212,7 +223,12 @@ const learnerDesk = {
     function sameSession(mode){return unfinished.value&&session.value.unitId===unit.value.id&&session.value.mode===mode;}
     function requestSession(chosen,mode,skill,projectId){
       pending.value={id:chosen.id,mode,skill,projectId};
-      if(unfinished.value)return openModal('replace');
+      // A completed practice answer already belongs to the journal. Switching
+      // projects here should not ask the pupil to discard that recorded answer.
+      const current=session.value;
+      if(unfinished.value && (!current.solved || (current.mode==='challenge' && !lastInSet.value))){
+        return openModal('replace');
+      }
       startPending();
     }
     function begin(mode,skill=null){requestSession(unit.value,mode,skill,projectFor(unit.value).id);}
@@ -222,15 +238,43 @@ const learnerDesk = {
     function pause(){persist();go('journal');}
     let audioContext;
     function tone(){if(!state.settings.sound)return;try {audioContext ||= new (window.AudioContext||window.webkitAudioContext)();audioContext.resume().catch(()=>{});const o=audioContext.createOscillator(),g=audioContext.createGain(),t=audioContext.currentTime;o.frequency.value=466;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.055,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g);g.connect(audioContext.destination);o.start(t);o.stop(t+.2);}catch{/* Text feedback works independently of audio. */}}
-    function check(){const r=submitAnswer(state,sessionUnit.value,session.value.draft);message.value=r.message;justEarned.value=Boolean(r.unlockedStage);persist();if(r.correct){tone();nextTick(()=>document.querySelector('.lesson .next')?.focus());}else answerInput.value?.focus();}
+    function focusInLesson(target){
+      if(!target)return;
+      target.focus({preventScroll:true});
+      const bounds=target.getBoundingClientRect();
+      if(bounds.top<0 || bounds.bottom>window.innerHeight)target.scrollIntoView({block:'nearest'});
+    }
+    function focusResult(){
+      nextTick(()=>focusInLesson(milestoneTitle.value || nextButton.value));
+    }
+    function check(){
+      if(!session.value || session.value.done || session.value.solved)return;
+      const result=submitAnswer(state,sessionUnit.value,session.value.draft);
+      message.value=result.message;justEarned.value=Boolean(result.unlockedStage);persist();
+      if(result.correct){tone();focusResult();}
+      else answerInput.value?.focus();
+    }
     function hint(){hintOpen.value=!hintOpen.value;if(hintOpen.value){markHint(state);persist();}}
-    function reveal(){revealSolution(state,sessionUnit.value);revealed.value=true;message.value='';persist();nextTick(()=>document.querySelector('.lesson .next')?.focus());}
-    function next(){nextQuestion(state);justEarned.value=false;hintOpen.value=false;message.value='';revealed.value=false;persist();nextTick(()=>{(questionTitle.value||document.getElementById('main'))?.focus({preventScroll:true});window.scrollTo(0,0);});}
+    function reveal(){
+      if(!session.value || session.value.done || session.value.solved)return;
+      revealSolution(state,sessionUnit.value);
+      revealed.value=true;message.value='';persist();focusResult();
+    }
+    function afterAdvance(){
+      justEarned.value=false;hintOpen.value=false;message.value='';revealed.value=false;
+      persist();
+      nextTick(()=>focusInLesson(questionTitle.value));
+    }
+    function next(){
+      if(!session.value?.solved || session.value.done)return;
+      nextQuestion(state,sessionUnit.value);
+      afterAdvance();
+    }
     function backup(){const a=document.createElement('a');const url=URL.createObjectURL(new Blob([exportProgress(state)],{type:'application/json'}));a.href=url;a.download='fieldwork-maths-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);importMessage.value='Your backup is ready to save.';}
     async function readBackup(e){const f=e.target.files?.[0];e.target.value='';pendingImport.value=null;if(!f)return;try{if(f.size>500000)throw Error('This file is too large for a progress backup.');pendingImport.value=importProgress(await f.text(),units);importMessage.value='Valid progress backup found.';}catch(err){importMessage.value=err.message;}}
     function cancelImport(){pendingImport.value=null;importMessage.value='Current progress kept.';}
     function applyBackup(){if(!pendingImport.value)return;Object.assign(state,pendingImport.value);modelKey.value++;pendingImport.value=null;warning.value='';persist();closeModal();go('journal');}
-    return {pupilDetails,transfer,passKept,cloudEnabled,syncPhase,syncLabel,passShown,passMessage,forgetConfirm,leaving,resumeLabel,requestTransfer:()=>openModal('transfer'),showPass,copyPass,refreshOnline,resolveOnline,leaveProfile,justEarned,projects,credits,projectFor,currentBuild,workshopId,workshopProject,workshopEarned,viewedStage,sessionStage,workshopUnit,activeUnit,workshopPath,milestonesEarned,nextMilestone,enableMotion,chooseUnitProject,buildWith,continueProject,launchFeatured,state,units,labels,image:n=>FIELD_ASSETS[n],pad:n=>String(n).padStart(2,'0'),warning,page,stage,unit,filter,filteredUnits,status,startedCount,progress,session,sessionUnit,unfinished,question,skillsTotal,secureTotal,exploredTotal,challengeTotal,modes,stageIcons,modal,modalTitles,dialog,file,answerInput,questionTitle,hintOpen,revealed,message,selectedSkill,pendingImport,importMessage,modelKey,switches,paceOptions,formatHelp,focusMain,go,primaryAction,openModal,closeModal,backdrop,toggle,setPace,setPin,cancelModal,saveModel,recordExploration,sameSession,begin,startPending,resumeExisting,draft,pause,check,hint,reveal,next,backup,readBackup,applyBackup,cancelImport};
+    return {lastInSet,nextLabel,nextButton,milestoneTitle,pupilDetails,transfer,passKept,cloudEnabled,syncPhase,syncLabel,passShown,passMessage,forgetConfirm,leaving,resumeLabel,requestTransfer:()=>openModal('transfer'),showPass,copyPass,refreshOnline,resolveOnline,leaveProfile,justEarned,projects,credits,projectFor,currentBuild,workshopId,workshopProject,workshopEarned,viewedStage,sessionStage,workshopUnit,activeUnit,workshopPath,milestonesEarned,nextMilestone,enableMotion,chooseUnitProject,buildWith,continueProject,launchFeatured,state,units,labels,image:n=>FIELD_ASSETS[n],pad:n=>String(n).padStart(2,'0'),warning,page,stage,unit,filter,filteredUnits,status,startedCount,progress,session,sessionUnit,unfinished,question,skillsTotal,secureTotal,exploredTotal,challengeTotal,modes,stageIcons,modal,modalTitles,dialog,file,answerInput,questionTitle,hintOpen,revealed,message,selectedSkill,pendingImport,importMessage,modelKey,switches,paceOptions,formatHelp,focusMain,go,primaryAction,openModal,closeModal,backdrop,toggle,setPace,setPin,cancelModal,saveModel,recordExploration,sameSession,begin,startPending,resumeExisting,draft,pause,check,hint,reveal,next,backup,readBackup,applyBackup,cancelImport};
   },
   template:document.getElementById('interface').innerHTML
 };

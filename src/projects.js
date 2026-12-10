@@ -9,7 +9,7 @@ export const projects = [
     id:'car', unitId:1, name:'Supercar engineering', team:'Vehicle design team',
     description:'Take a supercar from a dimensioned drawing to a test track.',
     stages:[
-      stage('Supercar blueprint','Measure the body and mark the wheel positions.','The side-view blueprint shows the body outline and both wheel centres.'),
+      stage('Supercar blueprint','Measure the body and mark the wheel positions.','The side, front and top views show how the car fits together. Its 2.67 m wheelbase is measured between the wheel centres.'),
       stage('Wind-tunnel test','Check the readings from a scale model in moving air.','Flow lines show the simulated air moving over the roof and past the tail.'),
       stage('Rolling prototype','Fit the wheels and test the assembled car on rollers.','The prototype runs on the rollers with its body and wheels fitted.'),
       stage('Track trial','Record the prototype’s run through a marked test section.','The car completes the test section. Its final track trial is recorded.')

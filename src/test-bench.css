@@ -42,3 +42,19 @@
 .bench-memory p { flex: 1 1 12rem; font-size: .88rem; color: #334b3d; }
 [data-contrast=high] .engineering-bench { border: 2px solid #152a20; background: #fff; }
 [data-contrast=high] .bench-dial button { border-color: #1c2d23; }
+
+.engineering-bench {--bench-ink:#246955;--bench-signal:#95eacb;border-top:3px solid var(--bench-ink)}
+.engineering-bench[data-rig=car] {--bench-ink:#a6372e;--bench-signal:#ff9c81}
+.engineering-bench[data-rig=space] {--bench-ink:#514395;--bench-signal:#c6bbff}
+.engineering-bench[data-rig=drill] {--bench-ink:#8b5323;--bench-signal:#ffc27b}
+.engineering-bench[data-rig=plane] {--bench-ink:#276582;--bench-signal:#8ed6fa}
+.engineering-bench[data-rig=undersea] {--bench-ink:#197464;--bench-signal:#74e1c9}
+.engineering-bench[data-rig=rail] {--bench-ink:#314f94;--bench-signal:#9abfff}
+.bench-dial input {accent-color:var(--bench-ink);height:44px}
+.bench-dial button {height:44px;flex-basis:44px}
+.bench-result strong {color:var(--bench-ink)}
+.bench-graph {background:#132631}
+.bench-scale-line {fill:none;stroke:#9db1b9;stroke-width:1.5;stroke-dasharray:3 3}
+.bench-trace {stroke:var(--bench-signal)}
+.bench-cursor {fill:var(--bench-signal);stroke:#f3f5ef;stroke-width:1}
+[data-contrast=high] .bench-result strong {color:#12261f}

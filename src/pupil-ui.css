@@ -115,3 +115,15 @@
 }
 .pupil-name-label {min-width:0; overflow-wrap:anywhere}
 .pupil-name-label small {display:block; color:var(--muted); font-size:.8rem}
+
+/* Keep the vehicle at a useful scale on tablet project shelves. */
+@media(min-width:601px){
+  .pupil-build-link {display:grid;grid-template-columns:1fr;gap:0;padding:0;overflow:hidden;border-radius:7px}
+  .pupil-build-art {width:100%;max-width:none;border-radius:0}
+  .pupil-build-link>div:last-child {padding:12px 15px 15px}
+}
+.pupil-entry-art {background:#122731;padding:0;justify-content:center}
+.pupil-entry-art .pupil-entry-caption {padding:18px clamp(14px,2.2vw,28px);color:#f7e6c8}
+.pupil-entry-art>p {padding:15px clamp(14px,2.2vw,28px);border-top:1px solid #526771;margin:0}
+.pupil-entry-art .supercar-study .project-drawing {max-width:none;margin:0}
+.pupil-entry-art .study-frame {aspect-ratio:3/2}

@@ -1,69 +1,16 @@
-.project-art{--pa-bg:#112d32;--pa-ink:#c4eae0;--pa-bright:#efc77a;--pa-body:#36776e;--pa-glass:#1b434b;--pa-edge:#80b7a4;--pa-hill:#234646;display:block;width:100%;height:auto;max-width:100%;overflow:hidden;isolation:isolate}
-.project-art--space{--pa-bg:#17263d;--pa-ink:#dce6fd;--pa-body:#655784;--pa-edge:#98a7cd;--pa-glass:#28395d;--pa-hill:#353c63}
-.project-art--drill{--pa-bg:#282e2d;--pa-ink:#e4e8ce;--pa-body:#75816a;--pa-edge:#a8b291;--pa-glass:#2a4041}
-.project-art--plane{--pa-bg:#1a3341;--pa-ink:#dfedf1;--pa-body:#648994;--pa-edge:#a4c3c7;--pa-glass:#284551;--pa-hill:#2c5261}
-.project-art--undersea{--pa-bg:#102f3c;--pa-ink:#caeee8;--pa-body:#4b8f88;--pa-edge:#75c6bb;--pa-glass:#204a58;--pa-hill:#224b53}
-.project-art--rail{--pa-bg:#25322f;--pa-ink:#e0efdf;--pa-body:#66867c;--pa-edge:#a0b8a2;--pa-glass:#273f3e;--pa-hill:#3a4c3d}
-.project-art path,.project-art circle,.project-art rect{stroke-linecap:round;stroke-linejoin:round}
-.project-art .pa-paper{fill:var(--pa-bg)}
-.project-art .pa-grid,.project-art .pa-muted,.project-art .pa-distant,.project-art .pa-guide,.project-art .pa-line,.project-art .pa-hi,.project-art .pa-panel,.project-art .pa-amber,.project-art .pa-flow,.project-art .pa-rock,.project-art .pa-track,.project-art .pa-signal,.project-art .pa-cell,.project-art .pa-dash,.project-art .pa-beam,.project-art .pa-vein,.project-art .pa-rockdark,.project-art .pa-bubbles{fill:none}
-.project-art .pa-glint{fill:var(--pa-ink);opacity:.42}
-.project-art .pa-detail{stroke:var(--pa-bg);stroke-width:1.4;fill:none}
-.project-art .pa-pencil{stroke:var(--pa-edge);fill:none;opacity:.48;stroke-width:1.25}
-.project-art .pa-wash{fill:var(--pa-body);opacity:.17}
-.project-art .pa-grid{stroke:var(--pa-edge);opacity:.13;stroke-width:.7}
-.project-art .pa-muted,.project-art .pa-distant{stroke:var(--pa-edge);stroke-width:1.1}.project-art .pa-distant{opacity:.68}
-.project-art .pa-guide{stroke:var(--pa-edge);stroke-width:1;stroke-dasharray:5 4;opacity:.78}
-.project-art .pa-line,.project-art .pa-panel{stroke:var(--pa-ink);stroke-width:1.4}.project-art .pa-panel{opacity:.86}
-.project-art .pa-hi{stroke:var(--pa-ink);stroke-width:1.8}
-.project-art .pa-shell,.project-art .pa-wire,.project-art .pa-glass,.project-art .pa-steel,.project-art .pa-tire,.project-art .pa-hub,.project-art .pa-inset,.project-art .pa-casing,.project-art .pa-solar,.project-art .pa-tank,.project-art .pa-runway{stroke:var(--pa-ink);stroke-width:1.8}
-.project-art .pa-shell{fill:var(--pa-body)}.project-art .pa-wire{fill:var(--pa-bg)}.project-art .pa-glass,.project-art .pa-runway{fill:var(--pa-glass)}
-.project-art .pa-steel,.project-art .pa-solar{fill:var(--pa-glass);stroke:var(--pa-edge)}
-.project-art .pa-dark,.project-art .pa-tire{fill:var(--pa-bg);stroke:var(--pa-edge)}
-.project-art .pa-hub{fill:var(--pa-glass);stroke-width:1.2}.project-art .pa-spoke{fill:var(--pa-edge);stroke:none}
-.project-art .pa-light,.project-art .pa-stripe,.project-art .pa-marker,.project-art .pa-glow{fill:var(--pa-bright);stroke:none}
-.project-art .pa-amber,.project-art .pa-signal,.project-art .pa-vein{stroke:var(--pa-bright);stroke-width:1.5}
-.project-art .pa-flow,.project-art .pa-beam{stroke:var(--pa-bright);stroke-width:1.8;stroke-dasharray:9 6}
-.project-art .pa-beam,.project-art .pa-cell{stroke-width:1.2}.project-art .pa-cell{stroke:var(--pa-ink);opacity:.75}
-.project-art .pa-ink,.project-art .pa-flag{stroke:var(--pa-bg);fill:var(--pa-bg)}
-.project-art .pa-terrain{stroke:var(--pa-edge);fill:var(--pa-hill);stroke-width:1}.project-art .pa-track{stroke:var(--pa-edge);stroke-width:2}
-.project-art .pa-star{fill:var(--pa-ink);opacity:.84}
-.project-art .pa-earth{fill:#315562;stroke:var(--pa-edge);stroke-width:2}.project-art .pa-continent{stroke:#739685;fill:#497767;stroke-width:1.25}
-.project-art .pa-tank,.project-art .pa-inset,.project-art .pa-casing{fill:var(--pa-bg);stroke:var(--pa-edge)}
-.project-art .pa-strata1,.project-art .pa-strata2,.project-art .pa-strata3,.project-art .pa-strata4{stroke:#8f9c84;stroke-width:1.1}
-.project-art .pa-strata1{fill:#465446}.project-art .pa-strata2{fill:#475145}.project-art .pa-strata3{fill:#625843}.project-art .pa-strata4{fill:#485044}
-.project-art .pa-rock{stroke:#acac85;opacity:.7;stroke-width:.9}.project-art .pa-core{fill:#c59c62;stroke:#efd19a;stroke-width:1.5}
-.project-art .pa-rockdark{stroke:#6d5d40;stroke-width:2}.project-art .pa-dash{stroke:var(--pa-ink);stroke-width:1.7;stroke-dasharray:12 10}
-.project-art .pa-cone{fill:var(--pa-bright);opacity:.22}.project-art .pa-bubbles{stroke:var(--pa-edge)}
-@media(prefers-reduced-motion:no-preference){
-  html[data-motion=on] .is-playing .project-art .pa-drawing{animation:pa-build 1.25s ease-out both}
-  html[data-motion=on] .is-playing .project-art .pa-flow,html[data-motion=on] .is-playing .project-art .pa-beam{animation:pa-flow 1.5s linear 3}
-  html[data-motion=on] .is-playing .project-art .pa-advance{animation:pa-run 4s ease-in-out}
-  html[data-motion=on] .is-playing .project-art .pa-climb{animation:pa-climb 4s ease-in-out}
-  html[data-motion=on] .is-playing .project-art .pa-orbit{animation:pa-orbit 4s ease-in-out}
-  html[data-motion=on] .is-playing .project-art .pa-dive{animation:pa-dive 4s ease-in-out}
-  html[data-motion=on] .is-playing .project-art .pa-bore{animation:pa-bore 2s ease-in-out 2}
-  html[data-motion=on] .is-playing .project-art .pa-signal{animation:pa-trace 2s ease-out 2}
-  html[data-motion=on] .is-playing .project-art .pa-bubbles{animation:pa-rise 2.1s ease-in-out 2}
-  html[data-motion=on] .is-playing .project-art .pa-rotor{transform-box:fill-box;transform-origin:center;animation:pa-spin 1.25s linear 3}
+.project-art {
+  display:block;
+  width:100%;
+  max-width:100%;
+  height:auto;
+  overflow:hidden;
+  background:#102534;
+  isolation:isolate;
 }
-@keyframes pa-build{from{opacity:.45;transform:translateY(3px)}to{opacity:1;transform:none}}
-@keyframes pa-flow{from{stroke-dashoffset:60}to{stroke-dashoffset:0}}
-@keyframes pa-trace{from{stroke-dasharray:4 3;stroke-dashoffset:14}to{stroke-dasharray:4 3;stroke-dashoffset:0}}
-@keyframes pa-run{0%,100%{transform:none}55%{transform:translateX(-17px)}}
-@keyframes pa-climb{0%,100%{transform:none}55%{transform:translate(-19px,-10px)}}
-@keyframes pa-orbit{0%,100%{transform:none}55%{transform:translate(13px,-9px)}}
-@keyframes pa-dive{0%,100%{transform:none}55%{transform:translate(-12px,8px)}}
-@keyframes pa-bore{0%,100%{transform:none}55%{transform:translateY(4px)}}
-@keyframes pa-rise{from{transform:translateY(4px)}to{transform:translateY(-8px)}}
-@keyframes pa-spin{to{transform:rotate(-360deg)}}
-@media(forced-colors:active){.project-art{forced-color-adjust:none}}
-.project-art .pa-lightline{fill:none;stroke:var(--pa-bright);stroke-width:2}
-@media(prefers-reduced-motion:no-preference){
-  html[data-motion=on] .is-playing .project-art .pa-unfold{animation:pa-unfold 3.5s ease-out both}
+.project-art path,.project-art circle,.project-art rect {
+  stroke-linecap:round;
+  stroke-linejoin:round;
 }
-@keyframes pa-unfold{from{transform:scaleX(.3)}to{transform:scaleX(1)}}
-@media(prefers-reduced-motion:no-preference){
-  html[data-motion=on] .is-playing .project-art--rail.project-art--s2 .pa-rotor{animation:pa-braking 3.8s cubic-bezier(.12,.67,.13,1) 1}
+@media(forced-colors:active) {
+  .project-art {forced-color-adjust:none}
 }
-@keyframes pa-braking{to{transform:rotate(-720deg)}}

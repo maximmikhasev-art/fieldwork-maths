@@ -1,0 +1,15 @@
+.project-art--car .sc-label,.project-art--car .sc-title,.project-art--car .sc-dim{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;fill:#c5e4e7;letter-spacing:.8px;font-size:9px;font-weight:600}
+.project-art--car .sc-title{fill:#f1f7f2;font-weight:700;font-size:14px;letter-spacing:1.2px}
+.project-art--car .sc-dim{fill:#ffd293;font-size:11px;letter-spacing:.35px}
+@media(prefers-reduced-motion:no-preference){
+  html[data-motion=on] .is-playing .project-art--car .sc-flow{animation:sc-tunnel-flow 3.3s linear 1}
+  html[data-motion=on] .is-playing .project-art--car.project-art--s3 .sc-spokes,html[data-motion=on] .is-playing .project-art--car .sc-drum{transform-origin:0 0;animation:sc-rolling 3.7s cubic-bezier(.25,.12,.65,.95) 1}
+  html[data-motion=on] .is-playing .project-art--car .sc-drum{animation-direction:reverse}
+  html[data-motion=on] .is-playing .project-art--car .sc-corner{animation:sc-enter-turn 4.1s cubic-bezier(.26,.58,.31,1) 1}
+  html[data-motion=on] .is-playing .project-art--car.project-art--s4 .sc-spokes{transform-origin:0 0;animation:sc-rolling 3.6s ease-out 1}
+  html[data-motion=on] .is-playing .project-art--car .sc-dimline{animation:sc-dimension 1.1s ease-out 1}
+}
+@keyframes sc-tunnel-flow{from{stroke-dashoffset:237}to{stroke-dashoffset:0}}
+@keyframes sc-rolling{from{transform:rotate(0deg)}to{transform:rotate(-288deg)}}
+@keyframes sc-enter-turn{from{transform:translate(51px,-10px) scale(.91)}to{transform:none}}
+@keyframes sc-dimension{from{opacity:.3}to{opacity:1}}

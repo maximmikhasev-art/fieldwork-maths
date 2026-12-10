@@ -15,6 +15,21 @@ export const projectDrawing = {
   computed: { drawing(){ return getProjectArt(this.projectId, this.stage); } },
   template:'<div class="project-drawing" v-html="drawing"></div>'
 };
+export const supercarStudy = {
+  components: {projectDrawing},
+  props: { drawingStage: {type:Number, default:0} },
+  data() { return {view:'study', photo:FIELD_ASSETS['supercar-study']}; },
+  template: `<div class="supercar-study">
+    <div class="study-frame">
+      <img v-if="view==='study'" :src="photo" width="1152" height="768" alt="Red, low-slung supercar seen from the front quarter in a wind tunnel. The side intake sits behind the door."/>
+      <project-drawing v-else project-id="car" :stage="drawingStage"/>
+    </div>
+    <div class="study-switch" role="group" aria-label="Supercar views">
+      <button type="button" :aria-pressed="view==='study'" @click="view='study'">Design study</button>
+      <button type="button" :aria-pressed="view==='drawing'" @click="view='drawing'">{{ drawingStage===1 ? 'Blueprint preview' : 'Concept sketch' }}</button>
+    </div>
+  </div>`
+};
 export const buildMeter = {
   props:{project:Object,credits:Number},
   computed:{
@@ -27,7 +42,40 @@ export const buildMeter = {
     <div class="build-meter-pips" aria-hidden="true"><span v-for="i in 5" :class="{filled:i<=progress}"></span></div>
   </div>`
 };
+// Blueprints use the same vector geometry in the thumbnail and in the reader.
+const blueprintReader = {
+  components: {projectDrawing},
+  props: {project: Object},
+  data() { return {open:false, zoomed:false}; },
+  methods: {
+    inspect() {
+      this.zoomed=false;
+      this.open=true;
+      this.$nextTick(() => this.$refs.reader.showModal());
+    },
+    switchZoom() {
+      this.zoomed=!this.zoomed;
+      this.$nextTick(() => {
+        const frame=this.$refs.frame;
+        frame.scrollLeft=this.zoomed?(frame.scrollWidth-frame.clientWidth)/2:0;
+        frame.focus({preventScroll:true});
+      });
+    }
+  },
+  template: `<button type="button" class="film-play" @click="inspect">Inspect blueprint</button>
+    <dialog v-if="open" ref="reader" class="blueprint-reader" :aria-label="project.stages[0].name" @close="open=false">
+      <div class="reader-tools">
+        <strong>{{ project.stages[0].name }}</strong>
+        <button type="button" class="secondary" :aria-pressed="zoomed" @click="switchZoom">{{ zoomed ? 'Fit drawing' : 'Zoom in' }}</button>
+        <button type="button" class="secondary" @click="$refs.reader.close()">Close</button>
+      </div>
+      <div ref="frame" class="reader-frame" :class="{'reader-zoomed':zoomed}" tabindex="0" role="region" aria-label="Blueprint drawing">
+        <project-drawing :project-id="project.id" :stage="1"/>
+      </div>
+    </dialog>`
+};
 export const stageFilm = {
+  components: {supercarStudy, blueprintReader},
   props:{project:Object,stage:Number,motion:Boolean,autoPlay:Boolean},
   emits:['enable-motion'],
   data(){return {playing:false,revision:0,reduced:false,timer:0,media:null};},
@@ -41,8 +89,9 @@ export const stageFilm = {
   beforeUnmount(){this.stop();this.media?.removeEventListener?.('change',this.preference);},
   watch:{motion(value){if(!value)this.stop();},stage(){this.stop();},'project.id'(){this.stop();}},
   template:`<div class="stage-film">
-    <div :class="['film-screen',{'is-playing':playing}]" :key="revision"><project-drawing :project-id="project.id" :stage="stage"/></div>
-    <div class="film-caption"><span>{{ stage === 0 ? 'Concept drawing' : project.stages[stage-1].name }}</span>
+    <div :class="['film-screen',{'is-playing':playing}]" :key="revision"><supercar-study v-if="project.id==='car' && stage===0"/><project-drawing v-else :project-id="project.id" :stage="stage"/></div>
+    <div class="film-caption"><span>{{ stage === 0 ? 'Concept design' : project.stages[stage-1].name }}</span>
+    <blueprint-reader v-if="stage===1" :project="project"/>
     <button v-if="stage && !reduced && !playing" type="button" class="film-play" @click="requestPlay"><i-glyph name="play"/>{{ motion ? 'Play animation' : 'Enable motion & play' }}</button>
     <button v-if="playing" type="button" class="film-play" @click="stop">Stop animation</button>
     <span v-if="stage && reduced">Reduced motion · still view</span></div>

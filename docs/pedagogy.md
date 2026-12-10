@@ -20,7 +20,7 @@ The supplied *Key Stage 3 Mathematics: Complete Revision & Practice* was used to
 
 ## Teaching with the engineering projects
 
-Ask each pupil to choose a project and look at the next milestone. Five correctly answered tasks earn a new illustrated stage. The count carries between sessions and units assigned to that project. One pupil could solve three supercar questions before a break and two after it to unlock the blueprint. Five more bring the wind-tunnel test. At the second milestone the test bench opens. Ask the learner to predict the effect of changing one input, change it and read the resulting value with its units. They can compare the static views or play a short test sequence. The project illustrations and readouts remain available with movement switched off.
+Ask each pupil to choose a project and look at the next milestone. Five correctly answered tasks earn a new illustrated stage. The count carries between sessions and units assigned to that project. For example, after three correct supercar answers the pupil can choose **Start next practice set** or **Pause here**. Two more correct answers unlock the blueprint. Five more bring the wind-tunnel test. At the second milestone the test bench opens. Ask the learner to predict the effect of changing one input, change it and read the resulting value with its units. They can compare the static views or play a short test sequence. The project illustrations and readouts remain available with movement switched off.
 
 | Suggested unit | Engineering project | Stages at 5, 10, 15 and 20 correct tasks |
 | --- | --- | --- |
@@ -32,6 +32,8 @@ Ask each pupil to choose a project and look at the next milestone. Five correctl
 | Perimeter and area | High-speed rail | Train blueprint → Braking test → Rolling prototype → Route trial |
 
 **A place-value conversation.** A pupil sees 6.21 and enters 1 for the value in the hundredths column. Acknowledge the digit they identified. Ask them to point to its column and say “one hundredth”, then enter 0.01 or 1/100. The answer earns one project credit, and the skill record identifies the support used. On a fresh example, ask “What does the 3 contribute to 8.23?” An unprompted 0.03 with an explanation gives the teacher new evidence.
+
+**Using the drawings.** On the opening screen, switch between **Design study** and **Blueprint preview**. Ask the pupil to find the side intake on the red supercar and on its drawing. At the wind-tunnel milestone, trace how the air moves around the body. Let them inspect the still image and choose whether to play the animation.
 
 **What to observe.** Ask which stage the pupil is working towards and whether the pictures help them return to the task. Check independent reasoning with a fresh example on another day. Pupils’ answers to these two questions can differ. Choose session length and sensory settings with each pupil, including pupils who prefer a short, quiet session.
 

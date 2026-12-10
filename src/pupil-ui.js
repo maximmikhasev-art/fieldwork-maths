@@ -1,8 +1,9 @@
 // The picker only receives names remembered in this browser. Keep pass text in
 // this component until submission and never include it in a URL or a label.
-import { milestonesEarned, nextMilestone } from './workshop.js';
+import { milestonesEarned, nextMilestone, supercarStudy } from './workshop.js';
 
 export const pupilPicker = {
+  components: {supercarStudy},
   props: {
     pupils: { type: Array, default: () => [] },
     initialPass: String,
@@ -113,7 +114,7 @@ export const pupilPicker = {
     </section>
     <aside class="pupil-entry-art" aria-label="Example engineering project">
       <div class="pupil-entry-caption"><span class="line-swatch"></span> Supercar engineering</div>
-      <project-drawing project-id="car" :stage="1"/>
+      <supercar-study :drawing-stage="1"/>
       <p><i-glyph name="flag"/> Five solved tasks unlock the supercar blueprint.</p>
     </aside>
   </div>`

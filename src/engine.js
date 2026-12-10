@@ -247,8 +247,9 @@ function chooseSkills(state, unit, count, preferred) {
     return best;
   });
 }
-export function startSession(state, unit, mode='practice', count=state.settings.pace, preferredSkill=null) {
+export function startSession(state, unit, mode='practice', count=state.settings.pace, preferredSkill=null, projectId=getProjectId(state,unit.id)) {
   if (!unitIds.includes(unit.id) || !unit.skills?.length || !['practice','challenge'].includes(mode)) throw new Error('Select a valid unit and activity.');
+  if (!projectIds.has(projectId)) throw new Error('Select a valid project.');
   const seed = freshSeed();
   const length = Math.max(1,Math.min(12, Math.trunc(Number(count)) || defaultSettings.pace));
   const planned = unit.skills.map(() => 0);
@@ -256,10 +257,13 @@ export function startSession(state, unit, mode='practice', count=state.settings.
     : chooseSkills(state,unit,length,preferredSkill).map(skill =>
         ({skill,seed:skillSeed(state, unit.id, skill, planned[skill]++)}));
   if (!items.length) throw new Error('This activity has no questions.');
-  const projectId = getProjectId(state, unit.id);
   state.session = {unitId:unit.id,mode,seed,items,index:0,assisted:false,solved:false,attempts:0,
     bank:1,projectId,projectStage:nextProjectStage(state,projectId),outcome:'pending',unlockedStage:0,
     challengeAssisted:false,answer:'',draft:'',done:false};
+  // Mixed sets omit the field, so older saves keep the same canonical snapshot.
+  if (mode === 'practice' && Number.isInteger(preferredSkill) && unit.skills[preferredSkill]) {
+    state.session.focusSkill = preferredSkill;
+  }
   return state.session;
 }
 export function currentQuestion(state, unit) {
@@ -338,11 +342,24 @@ export function revealSolution(state, unit) {
   }
   return {correct:true, creditEarned:false, unlockedStage:0, message:q.solution,answer:q.answer};
 }
-export function nextQuestion(state) {
+export function startNextPracticeSet(state, unit) {
+  const previous = state.session;
+  if (!previous?.done || previous.unitId !== unit.id) return previous;
+  return startSession(state, unit, 'practice', state.settings.pace, previous.focusSkill, previous.projectId);
+}
+
+// A practice view can opt straight into the next set. Explicitly finishing a
+// set still works for callers that request a single session, and challenges
+// always end after their authored final step.
+export function nextQuestion(state, continuePracticeIn) {
   const s = state.session;
   if (!s || !s.solved || s.done) return s;
-  if (s.index === s.items.length - 1) s.done = true;
-  else {
+  if (s.index === s.items.length - 1) {
+    s.done = true;
+    if (s.mode === 'practice' && continuePracticeIn?.id === s.unitId) {
+      return startNextPracticeSet(state, continuePracticeIn);
+    }
+  } else {
     s.index++;
     if (s.mode === 'practice') {
       const item = s.items[s.index];
@@ -460,6 +477,10 @@ function cleanSession(value, units, state) {
     session.outcome === 'revealed' && !session.assisted ||
     session.unlockedStage && (session.outcome !== 'answered' ||
         projectCredits(state,session.projectId) < session.unlockedStage * TASKS_PER_STAGE)) invalidFile();
+  if (value.focusSkill !== undefined) {
+    if (session.mode !== 'practice') invalidFile();
+    session.focusSkill = integer(value.focusSkill, 0, (unit?.skills.length ?? 64) - 1);
+  }
   return session;
 }
 export function exportProgress(state) {

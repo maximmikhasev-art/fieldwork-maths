@@ -23,7 +23,7 @@ npm test
 npm run build
 ```
 
-The build reads local files and writes the distributable `index.html` at the project root. JavaScript, CSS, the learning content, fonts and vector artwork are embedded. The Vue 3.5.13 runtime is supplied with the source. Dependency installation, accounts and API keys are unnecessary for building and playing. After editing the source, rebuild before distributing the HTML.
+The build reads local files and writes the distributable `index.html` at the project root. The release embeds JavaScript, CSS, the learning content, fonts, vector drawings and the supercar design image. The Vue 3.5.13 runtime is supplied with the source. Dependency installation, accounts and API keys are unnecessary for building and playing. After editing the source, rebuild before distributing the HTML.
 
 | Path | Purpose |
 | --- | --- |
@@ -31,7 +31,7 @@ The build reads local files and writes the distributable `index.html` at the pro
 | `src/style.css` and `src/models.css` | Layout, typography, themes, focus states and model styling |
 | `src/units-a.js` and `src/units-b.js` | Original skill explanations, worked examples, seeded questions, diagnostics and unit challenges |
 | `src/projects.js` | Project names, ordered stage descriptions and seeded engineering-context practice questions |
-| `src/project-art.js` and `src/project-art.css` | Stage-specific SVG illustrations and their motion styling |
+| `src/project-art.js` and `src/art-*.js`, with their CSS files | Project drawing selection, stage illustrations, colour palettes and animated parts |
 | `src/place-support.js` and `src/place-support.css` | Place-value representation and its styles |
 | `src/models.js` | Interactive mathematical models, accessible descriptions and control bounds |
 | `src/profiles.js` | Named pupil registry, device storage isolation and transfer of an earlier anonymous save |
@@ -132,11 +132,13 @@ The application reads initial sensory and pacing preferences from `defaultSettin
 
 Each of the six unit preferences points to a project. The identifiers are `car`, `space`, `drill`, `plane`, `undersea` and `rail`. Keep these stable across releases. A project has four stages in a fixed order. Edit the stage title, brief and result together with the matching illustration and static description. The field challenge uses its existing contextual narrative. Guided practice uses project-specific questions where its skill has a matching generator and the unit’s standard generator elsewhere.
 
-Progress belongs to the selected project, so work from two units can contribute to one project. The assignment is fixed for a session when it starts. Changing the unit preference applies to future sessions. A correct submitted response adds one task to the project, including a correct retry after a hint or a mistake. Viewing a solution records supported completion and allows the learner to proceed. It adds zero project tasks. Rechecking, revisiting a completed item or replaying a stage adds zero. The milestones are the fifth, tenth, fifteenth and twentieth credited tasks. At the second milestone, the test bench lets the pupil change an input and inspect its illustrated or modelled result. The result is available immediately with motion off. Learners can choose to play a finite sequence where motion is enabled. Further correct responses keep increasing the task count.
+Progress belongs to the selected project, so work from two units can contribute to one project. The assignment is fixed for a session when it starts. Changing the unit preference applies to future sessions. A correct submitted response adds one task to the project, including a correct retry after a hint or a mistake. Viewing a solution records supported completion and allows the learner to proceed. It adds zero project tasks. Rechecking, revisiting a completed item or replaying a stage adds zero. The milestones are the fifth, tenth, fifteenth and twentieth credited tasks. The supercar design study uses `public/art/supercar-study.webp`. The picker pairs it with the blueprint preview and the project brief pairs it with the concept sketch. At the second milestone, the test bench lets the pupil change an input and inspect its illustrated or modelled result. The result is available immediately with motion off. Learners can choose to play a finite sequence where motion is enabled. Further correct responses keep increasing the task count.
+
+The last answer in a practice set offers **Start next practice set** and **Pause here**. Continuing keeps the unit, skill focus and project. Milestones appear on the answered task, so a pupil can inspect a drawing before advancing. The final step of an applied challenge offers **See challenge result**.
 
 **Older backups.** Existing independent practice successes give the corresponding default project one task each. Each previously completed independent three-step challenge supplies three tasks. Older supported records combine correct retries with revealed solutions, so migration credits the independent evidence that can be identified. An existing saved session retains its earlier question bank, seed and draft. A correct submission after resumption earns a task under the updated rules. Records for projects, skills and preferences travel in the same progress export.
 
-**Release checks.** Test a fourth-to-fifth task transition, including a correct response after a hint. Pause immediately after the milestone, reload and check it is still available. Open a solution without submitting an answer and verify the project total stays the same. Switch a project, resume an earlier session, move to another unit assigned to the same project, then export and restore. Confirm that all six projects show the intended four stages. At ten tasks, change the test-bench input and check its readout with movement off and with reduced motion enabled on the device.
+**Release checks.** With three-question practice selected, answer three questions, continue to the fourth and check the project count. Test the fourth-to-fifth task transition, including a correct response after a hint. Pause immediately after the milestone, reload and check it is still available. Open a solution without submitting an answer and verify the project total stays the same. Switch a project, resume an earlier session, move to another unit assigned to the same project, then export and restore. Check all six projects at tablet width. Compare each stage diagram with its description, then check it again in high contrast. At ten tasks, change the test-bench input and check its readout with movement off and with reduced motion enabled on the device.
 
 ## Progress and recovery
 
